@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login — Bharatiya Rail Seva</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div class="auth-container">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="logo-icon">🚂</div>
+      <h2>Welcome Back</h2>
+      <p>Sign in to your Bharatiya Rail Seva account</p>
+    </div>
+
+    <div id="alertBox"></div>
+
+    <form class="auth-form" onsubmit="handleLogin(event)">
+      <div class="form-group">
+        <label>👤 Username</label>
+        <input type="text" id="username" placeholder="Enter your username" required autocomplete="username" />
+      </div>
+      <div class="form-group">
+        <label>🔒 Password</label>
+        <input type="password" id="password" placeholder="Enter your password" required autocomplete="current-password" />
+      </div>
+      <button type="submit" class="btn btn-primary btn-full btn-lg">🚂 Login</button>
+    </form>
+
+    <div class="divider-text">or</div>
+
+    <div class="text-center">
+      <p style="font-size:0.88rem;color:var(--text-mid)">
+        New passenger?
+        <a href="register.html" style="color:var(--saffron);font-weight:700">Register here →</a>
+      </p>
+      <p style="font-size:0.82rem;color:var(--text-mid);margin-top:0.5rem">
+        <a href="index.html" style="color:var(--text-mid)">← Back to Home</a>
+      </p>
+    </div>
+
+    <!-- Demo credentials hint -->
+    <div class="alert alert-info mt-2" style="font-size:0.82rem;">
+      <div>
+        <strong>Demo credentials:</strong><br/>
+        User: <code>rahul99</code> / Admin: <code>admin01</code><br/>
+        Password: <code>Pass@1234</code>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="loader-overlay" id="loader"><div class="loader-spin"></div></div>
+<script src="script.js"></script>
+<script>
+  // Redirect if already logged in
+  if (localStorage.getItem('rrs_token')) {
+    window.location.href = localStorage.getItem('rrs_role') === 'admin' ? 'admin.html' : 'dashboard.html';
+  }
+
+  async function handleLogin(e) {
+    e.preventDefault();
+    const username = document.getElementById('username').value.trim();
+    const password = document.getElementById('password').value;
+
+    if (!username || !password) {
+      showAlert('Please fill all fields.', 'danger', 'alertBox'); return;
+    }
+    showLoader(true);
+    try {
+      const data = await api('POST', '/api/auth/login', { username, password });
+      localStorage.setItem('rrs_token',    data.token);
+      localStorage.setItem('rrs_username', data.username);
+      localStorage.setItem('rrs_fullname', data.fullName);
+      localStorage.setItem('rrs_role',     data.role);
+      showAlert('Login successful! Redirecting…', 'success', 'alertBox');
+      setTimeout(() => {
+        window.location.href = data.role === 'admin' ? 'admin.html' : 'dashboard.html';
+      }, 800);
+    } catch (err) {
+      showAlert(err.message || 'Invalid credentials.', 'danger', 'alertBox');
+    } finally { showLoader(false); }
+  }
+</script>
+</body>
+</html>

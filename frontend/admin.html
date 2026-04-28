@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel — Bharatiya Rail Seva</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="navbar-inner">
+    <a href="index.html" class="navbar-brand">
+      <span class="brand-icon">🚂</span>
+      <div>
+        <div class="brand-name">Bharatiya Rail Seva</div>
+        <div class="brand-sub">Admin Panel</div>
+      </div>
+    </a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="trains.html">Trains</a></li>
+      <li><a href="dashboard.html" id="dashboardLink">Dashboard</a></li>
+      <li><a href="admin.html" class="active" id="adminLink">Admin</a></li>
+      <li><a href="#" id="logoutLink" class="nav-btn" onclick="logout()">Logout</a></li>
+    </ul>
+    <button class="hamburger" onclick="toggleNav()"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<div style="background:linear-gradient(135deg,var(--brown),var(--vermillion-dk));padding:2rem;border-bottom:3px solid var(--gold);">
+  <div style="max-width:1200px;margin:0 auto;">
+    <h1 style="font-family:'Cinzel Decorative',serif;color:var(--gold-lt);font-size:1.6rem;margin-bottom:0.3rem;">⚙️ Admin Control Panel</h1>
+    <p style="color:var(--cream-dk);">Manage trains, routes, classes, and view all bookings</p>
+  </div>
+</div>
+
+<div style="max-width:1200px;margin:2rem auto;padding:0 1.5rem;display:grid;grid-template-columns:220px 1fr;gap:2rem;" id="adminGrid">
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <ul class="sidebar-nav">
+      <li><a href="#" onclick="showSection('overview')" class="active" id="nav-overview">📊 Overview</a></li>
+      <li><a href="#" onclick="showSection('trains')"   id="nav-trains">🚂 Trains</a></li>
+      <li><a href="#" onclick="showSection('routes')"   id="nav-routes">🗺️ Routes</a></li>
+      <li><a href="#" onclick="showSection('classes')"  id="nav-classes">🎟️ Classes</a></li>
+      <li><a href="#" onclick="showSection('bookings')" id="nav-bookings">📋 All Bookings</a></li>
+      <li><a href="#" onclick="showSection('payments')" id="nav-payments">💳 Payments</a></li>
+      <li><a href="#" onclick="showSection('users')"    id="nav-users">👥 Users</a></li>
+      <li><a href="#" onclick="showSection('report')"   id="nav-report">📈 Revenue Report</a></li>
+    </ul>
+  </div>
+
+  <!-- Main -->
+  <div>
+    <div id="alertBox"></div>
+
+    <!-- ── OVERVIEW ─────────────────────────────────────────── -->
+    <div id="sec-overview">
+      <div class="stats-grid" id="adminStats">
+        <div class="stat-card"><div class="stat-value" id="as-trains">-</div><div class="stat-label">Total Trains</div></div>
+        <div class="stat-card" style="border-color:var(--gold);"><div class="stat-value" style="color:var(--gold-dk);" id="as-routes">-</div><div class="stat-label">Routes</div></div>
+        <div class="stat-card" style="border-color:var(--success);"><div class="stat-value" style="color:var(--success);" id="as-bookings">-</div><div class="stat-label">Bookings</div></div>
+        <div class="stat-card" style="border-color:var(--info);"><div class="stat-value" style="color:var(--info);" id="as-revenue">-</div><div class="stat-label">Revenue (₹)</div></div>
+      </div>
+      <div class="card">
+        <div class="card-header">📋 Recent Bookings</div>
+        <div class="card-body" id="recentBookingsAdmin"><p class="text-center" style="color:var(--text-mid)">Loading…</p></div>
+      </div>
+    </div>
+
+    <!-- ── TRAINS ──────────────────────────────────────────── -->
+    <div id="sec-trains" class="hidden">
+      <div class="card mb-3">
+        <div class="card-header">➕ Add New Train</div>
+        <div class="card-body">
+          <div class="auth-form" style="max-width:100%;">
+            <div class="form-row">
+              <div class="form-group"><label>Train No.</label><input type="number" id="t_no" placeholder="12301" /></div>
+              <div class="form-group"><label>Train Name</label><input type="text" id="t_name" placeholder="Rajdhani Express" /></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label>Source</label><input type="text" id="t_src" placeholder="New Delhi" /></div>
+              <div class="form-group"><label>Destination</label><input type="text" id="t_dst" placeholder="Mumbai CST" /></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label>Arrival Time</label><input type="time" id="t_arr" /></div>
+              <div class="form-group"><label>Departure Time</label><input type="time" id="t_dep" /></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label>Distance (km)</label><input type="number" id="t_dist" placeholder="1384" /></div>
+              <div class="form-group"><label>Available Seats</label><input type="number" id="t_seats" placeholder="400" /></div>
+            </div>
+            <div class="form-group">
+              <label>Route (Stop No.)</label>
+              <select id="t_stop"></select>
+            </div>
+            <button class="btn btn-primary" onclick="addTrain()">➕ Add Train</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">🚂 All Trains</div>
+        <div class="card-body">
+          <div class="table-container">
+            <table id="trainTable">
+              <thead><tr><th>No.</th><th>Name</th><th>Source</th><th>Destination</th><th>Seats</th><th>Actions</th></tr></thead>
+              <tbody id="trainTbody"><tr><td colspan="6" style="text-align:center;">Loading…</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── ROUTES ──────────────────────────────────────────── -->
+    <div id="sec-routes" class="hidden">
+      <div class="card mb-3">
+        <div class="card-header">➕ Add New Route/Stop</div>
+        <div class="card-body">
+          <div class="flex gap-2" style="flex-wrap:wrap;">
+            <div class="form-group" style="flex:1;min-width:200px;">
+              <label>Stop Name</label>
+              <input type="text" id="r_name" placeholder="e.g. Agra Cantt" />
+            </div>
+            <div style="display:flex;align-items:flex-end;">
+              <button class="btn btn-primary" onclick="addRoute()">➕ Add Stop</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">🗺️ All Stops</div>
+        <div class="card-body">
+          <div class="table-container">
+            <table>
+              <thead><tr><th>Stop No.</th><th>Stop Name</th><th>Actions</th></tr></thead>
+              <tbody id="routeTbody"><tr><td colspan="3" style="text-align:center;">Loading…</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── CLASSES ─────────────────────────────────────────── -->
+    <div id="sec-classes" class="hidden">
+      <div class="card mb-3">
+        <div class="card-header">➕ Add Class & Fare</div>
+        <div class="card-body">
+          <div class="auth-form" style="max-width:100%;">
+            <div class="form-row">
+              <div class="form-group">
+                <label>Train No.</label>
+                <select id="c_train"></select>
+              </div>
+              <div class="form-group">
+                <label>Class Type</label>
+                <select id="c_type">
+                  <option value="SL">Sleeper (SL)</option>
+                  <option value="3A">3rd AC (3A)</option>
+                  <option value="2A">2nd AC (2A)</option>
+                  <option value="1A">1st AC (1A)</option>
+                  <option value="CC">Chair Car (CC)</option>
+                  <option value="EC">Executive Chair (EC)</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Fare (₹)</label>
+              <input type="number" id="c_fare" placeholder="1200" />
+            </div>
+            <button class="btn btn-primary" onclick="addClassFare()">➕ Add Class</button>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">🎟️ All Classes</div>
+        <div class="card-body">
+          <div class="table-container">
+            <table>
+              <thead><tr><th>Train No.</th><th>Train Name</th><th>Class</th><th>Fare (₹)</th><th>Actions</th></tr></thead>
+              <tbody id="classTbody"><tr><td colspan="5" style="text-align:center;">Loading…</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── BOOKINGS ────────────────────────────────────────── -->
+    <div id="sec-bookings" class="hidden">
+      <div class="card">
+        <div class="card-header">📋 All Bookings</div>
+        <div class="card-body">
+          <div class="form-group mb-2" style="max-width:300px;">
+            <label>🔍 Filter by Status</label>
+            <select onchange="filterBookings(this.value)">
+              <option value="">All</option>
+              <option value="Confirmed">Confirmed</option>
+              <option value="Cancelled">Cancelled</option>
+              <option value="Waitlisted">Waitlisted</option>
+            </select>
+          </div>
+          <div class="table-container">
+            <table>
+              <thead><tr><th>PNR</th><th>Passenger</th><th>Train</th><th>Route</th><th>Class</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="bookingsTbody"><tr><td colspan="8" style="text-align:center;">Loading…</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── PAYMENTS ────────────────────────────────────────── -->
+    <div id="sec-payments" class="hidden">
+      <div class="card">
+        <div class="card-header">💳 All Payments</div>
+        <div class="card-body">
+          <div class="table-container">
+            <table>
+              <thead><tr><th>Transaction ID</th><th>PNR</th><th>Passenger</th><th>Train</th><th>Amount</th><th>Bank</th><th>Time</th><th>Status</th></tr></thead>
+              <tbody id="paymentsTbody"><tr><td colspan="8" style="text-align:center;">Loading…</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── USERS ───────────────────────────────────────────── -->
+    <div id="sec-users" class="hidden">
+      <div class="card">
+        <div class="card-header">👥 All Registered Users</div>
+        <div class="card-body">
+          <div class="form-group mb-2" style="max-width:260px;">
+            <label>🔍 Filter by Role</label>
+            <select onchange="filterUsers(this.value)">
+              <option value="">All Users</option>
+              <option value="user">Users Only</option>
+              <option value="admin">Admins Only</option>
+            </select>
+          </div>
+          <div class="table-container">
+            <table>
+              <thead><tr><th>Username</th><th>Full Name</th><th>City / State</th><th>Mobile(s)</th><th>Role</th><th>Tickets</th><th>Actions</th></tr></thead>
+              <tbody id="usersTbody"><tr><td colspan="7" style="text-align:center;">Loading…</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── REVENUE REPORT ──────────────────────────────────── -->
+    <div id="sec-report" class="hidden">
+      <div class="card">
+        <div class="card-header">📈 Revenue Report by Train</div>
+        <div class="card-body">
+          <p style="color:var(--text-mid);font-size:0.88rem;margin-bottom:1rem;">
+            Aggregate booking and revenue data across all trains.
+          </p>
+          <div class="table-container">
+            <table>
+              <thead><tr><th>Train</th><th>Route</th><th>Bookings</th><th>Cancellations</th><th>Avg Fare (₹)</th><th>Total Revenue (₹)</th></tr></thead>
+              <tbody id="reportTbody"><tr><td colspan="6" style="text-align:center;">Loading…</td></tr></tbody>
+            </table>
+          </div>
+          <div id="reportTotals" style="margin-top:1rem;padding:1rem;background:var(--cream-dk);border-radius:var(--radius);font-family:'Cinzel',serif;font-size:0.9rem;"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Edit Train Modal -->
+<div class="modal-overlay" id="editTrainModal">
+  <div class="modal">
+    <div class="modal-header">✏️ Edit Train <button class="modal-close" onclick="closeModal('editTrainModal')">×</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="et_no" />
+      <div class="auth-form" style="max-width:100%;">
+        <div class="form-row">
+          <div class="form-group"><label>Train Name</label><input type="text" id="et_name" /></div>
+          <div class="form-group"><label>Source</label><input type="text" id="et_src" /></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Destination</label><input type="text" id="et_dst" /></div>
+          <div class="form-group"><label>Seats</label><input type="number" id="et_seats" /></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Arr Time</label><input type="time" id="et_arr" /></div>
+          <div class="form-group"><label>Dep Time</label><input type="time" id="et_dep" /></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Distance</label><input type="number" id="et_dist" /></div>
+          <div class="form-group"><label>Stop No.</label><select id="et_stop"></select></div>
+        </div>
+        <button class="btn btn-primary" onclick="updateTrain()">💾 Save Changes</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer><div class="footer-bottom"><p>© 2024 Bharatiya Rail Seva. Admin Panel.</p></div></footer>
+<div class="loader-overlay" id="loader"><div class="loader-spin"></div></div>
+
+<script src="script.js"></script>
+<script>
+  let allBookings = [];
+  let allTrains   = [];
+  let allRoutes   = [];
+
+  document.addEventListener('DOMContentLoaded', async () => {
+    requireLogin();
+    if (localStorage.getItem('rrs_role') !== 'admin') {
+      alert('Admin access required.'); window.location.href = 'dashboard.html'; return;
+    }
+    updateNav();
+    showLoader(true);
+    try {
+      await Promise.all([loadOverview(), loadRoutes(), loadTrains()]);
+    } finally { showLoader(false); }
+  });
+
+  /* ── Data loaders ───────────────────────────────────────── */
+  async function loadOverview() {
+    try {
+      // Use dedicated admin stats endpoint
+      const stats = await api('GET', '/api/admin/stats');
+      document.getElementById('as-trains').textContent   = stats.trains;
+      document.getElementById('as-routes').textContent   = stats.routes;
+      document.getElementById('as-bookings').textContent = stats.bookings;
+      document.getElementById('as-revenue').textContent  = parseFloat(stats.revenue).toFixed(0);
+
+      allBookings = await api('GET', '/api/tickets/all');
+      renderRecentAdmin(allBookings.slice(0,5));
+    } catch (e) { showAlert('Could not load overview stats.','danger','alertBox'); }
+  }
+
+  async function loadRoutes() {
+    try {
+      allRoutes = await api('GET', '/api/trains/routes');
+      document.getElementById('as-routes').textContent = allRoutes.length;
+      renderRouteOptions();
+      renderRouteTable();
+    } catch {}
+  }
+
+  async function loadTrains() {
+    try {
+      allTrains = await api('GET', '/api/trains');
+      document.getElementById('as-trains').textContent = allTrains.length;
+      renderTrainOptions();
+      renderTrainTable();
+      renderClassTable();
+    } catch {}
+  }
+
+  async function loadPayments() {
+    try {
+      const payments = await api('GET', '/api/payments/all');
+      renderPaymentTable(payments);
+    } catch { showAlert('Could not load payments.', 'danger', 'alertBox'); }
+  }
+
+  let allUsers = [];
+  async function loadUsers() {
+    try {
+      allUsers = await api('GET', '/api/admin/users');
+      renderUsersTable(allUsers);
+    } catch { showAlert('Could not load users.','danger','alertBox'); }
+  }
+
+  async function loadRevenueReport() {
+    try {
+      const report = await api('GET', '/api/admin/report/revenue');
+      const totalRev = report.reduce((s,r)=>s+parseFloat(r.total_revenue||0),0);
+      const totalBkn = report.reduce((s,r)=>s+parseInt(r.total_bookings||0),0);
+
+      document.getElementById('reportTbody').innerHTML = report.map(r=>`<tr>
+        <td><strong>#${r.Train_no}</strong><br><small>${r.Train_name}</small></td>
+        <td style="font-size:0.85rem;">${r.Source}<br>→ ${r.Destination}</td>
+        <td><strong>${r.total_bookings||0}</strong></td>
+        <td style="color:var(--danger);">${r.cancellations||0}</td>
+        <td>₹${r.avg_fare ? parseFloat(r.avg_fare).toFixed(0) : '--'}</td>
+        <td><strong style="color:var(--saffron);">₹${r.total_revenue ? parseFloat(r.total_revenue).toFixed(0) : '0'}</strong></td>
+      </tr>`).join('') || '<tr><td colspan="6" style="text-align:center;">No data.</td></tr>';
+
+      document.getElementById('reportTotals').innerHTML =
+        `🎯 <strong>Total Bookings:</strong> ${totalBkn} &nbsp;|&nbsp;
+         💰 <strong>Total Revenue:</strong> <span style="color:var(--saffron);">₹${totalRev.toFixed(2)}</span>`;
+    } catch { showAlert('Could not load revenue report.','danger','alertBox'); }
+  }
+
+  /* ── Renderers ───────────────────────────────────────────── */
+  function renderRecentAdmin(bookings) {
+    const el = document.getElementById('recentBookingsAdmin');
+    if (!bookings.length) { el.innerHTML = '<p style="text-align:center;color:var(--text-mid)">No bookings yet.</p>'; return; }
+    el.innerHTML = bookings.map(b => {
+      const sc = b.Ticket_Status==='Confirmed'?'badge-success':b.Ticket_Status==='Cancelled'?'badge-danger':'badge-warning';
+      return `<div class="flex justify-between items-center" style="padding:0.6rem 0;border-bottom:1px solid var(--cream-dk);flex-wrap:wrap;gap:0.4rem;">
+        <div><strong>${b.PNR_No}</strong> — ${b.Passenger_name}</div>
+        <div style="font-size:0.85rem;color:var(--text-mid);">${b.Train_name} | ${b.Source}→${b.Destination}</div>
+        <span class="badge ${sc}">${b.Ticket_Status}</span>
+      </div>`;
+    }).join('');
+  }
+
+  function renderRouteOptions() {
+    const selects = ['t_stop','et_stop'];
+    selects.forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.innerHTML = allRoutes.map(r=>`<option value="${r.Stop_no}">${r.Stop_no} — ${r.Stop_name}</option>`).join('');
+    });
+  }
+
+  function renderTrainOptions() {
+    const el = document.getElementById('c_train');
+    el.innerHTML = allTrains.map(t=>`<option value="${t.Train_no}">${t.Train_no} — ${t.Train_name}</option>`).join('');
+  }
+
+  function renderRouteTable() {
+    document.getElementById('routeTbody').innerHTML = allRoutes.map(r=>`
+      <tr>
+        <td>${r.Stop_no}</td>
+        <td id="rname-${r.Stop_no}">${r.Stop_name}</td>
+        <td>
+          <div class="flex gap-1">
+            <input type="text" id="redit-${r.Stop_no}" value="${r.Stop_name}" style="padding:0.3rem 0.6rem;border:1px solid var(--cream-dk);border-radius:6px;font-size:0.82rem;width:140px;" />
+            <button class="btn btn-gold btn-sm" onclick="updateRoute(${r.Stop_no})">💾</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteRoute(${r.Stop_no})">🗑️</button>
+          </div>
+        </td>
+      </tr>`).join('');
+  }
+
+  function renderTrainTable() {
+    document.getElementById('trainTbody').innerHTML = allTrains.map(t=>`
+      <tr>
+        <td><strong>${t.Train_no}</strong></td>
+        <td>${t.Train_name}</td>
+        <td>${t.Source}</td>
+        <td>${t.Destination}</td>
+        <td>${t.Seat_available}</td>
+        <td>
+          <div class="flex gap-1">
+            <button class="btn btn-gold btn-sm" onclick="openEditTrain(${JSON.stringify(t).replace(/"/g,'&quot;')})">✏️</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteTrain(${t.Train_no})">🗑️</button>
+          </div>
+        </td>
+      </tr>`).join('');
+  }
+
+  function renderClassTable() {
+    const rows = [];
+    allTrains.forEach(t => {
+      if (!t.classes) return;
+      const parts = t.classes.split(',');
+      parts.forEach(p => {
+        const [cls, fare] = p.split(':');
+        if (!cls) return;
+        rows.push(`<tr>
+          <td>${t.Train_no}</td><td>${t.Train_name}</td><td>${cls}</td>
+          <td>
+            <div class="flex gap-1">
+              <input type="number" id="fare-${t.Train_no}-${cls}" value="${fare}" style="width:90px;padding:0.3rem 0.5rem;border:1px solid var(--cream-dk);border-radius:6px;font-size:0.82rem;" />
+              <button class="btn btn-gold btn-sm" onclick="updateClass(${t.Train_no},'${cls}')">💾</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteClass(${t.Train_no},'${cls}')">🗑️</button>
+            </div>
+          </td>
+        </tr>`);
+      });
+    });
+    document.getElementById('classTbody').innerHTML = rows.join('') || '<tr><td colspan="5" style="text-align:center;">No classes found.</td></tr>';
+  }
+
+  function renderBookingsTable(bookings) {
+    document.getElementById('bookingsTbody').innerHTML = bookings.map(b => {
+      const sc = b.Ticket_Status==='Confirmed'?'badge-success':b.Ticket_Status==='Cancelled'?'badge-danger':'badge-warning';
+      const jd = b.Journey_date ? b.Journey_date.split('T')[0] : '';
+      return `<tr>
+        <td><code style="font-size:0.78rem;">${b.PNR_No}</code></td>
+        <td>${b.Passenger_name}<br><small style="color:var(--text-mid)">${b.Username}</small></td>
+        <td>${b.Train_name}</td>
+        <td style="font-size:0.85rem;">${b.Source}<br>→ ${b.Destination}</td>
+        <td>${b.Class_type || '-'}</td>
+        <td style="font-size:0.85rem;">${jd}</td>
+        <td><span class="badge ${sc}">${b.Ticket_Status}</span></td>
+        <td>
+          ${b.Ticket_Status==='Confirmed'?`<button class="btn btn-danger btn-sm" onclick="adminCancel('${b.PNR_No}')">❌ Cancel</button>`:'-'}
+        </td>
+      </tr>`;
+    }).join('') || '<tr><td colspan="8" style="text-align:center;">No bookings found.</td></tr>';
+  }
+
+  function renderPaymentTable(payments) {
+    document.getElementById('paymentsTbody').innerHTML = payments.map(p => {
+      const sc = p.Status==='Success'?'badge-success':p.Status==='Refunded'?'badge-warning':'badge-danger';
+      const pt = p.Payment_time ? p.Payment_time.split('T')[0]+' '+p.Payment_time.split('T')[1]?.slice(0,5) : '';
+      return `<tr>
+        <td><code style="font-size:0.78rem;">${p.Transaction_ID}</code></td>
+        <td><code style="font-size:0.78rem;">${p.PNR_No}</code></td>
+        <td>${p.Passenger_name}</td>
+        <td style="font-size:0.85rem;">${p.Train_name}</td>
+        <td><strong style="color:var(--saffron);">₹${p.Amount}</strong></td>
+        <td>${p.Bank}</td>
+        <td style="font-size:0.78rem;">${pt}</td>
+        <td><span class="badge ${sc}">${p.Status}</span></td>
+      </tr>`;
+    }).join('') || '<tr><td colspan="8" style="text-align:center;">No payments found.</td></tr>';
+  }
+
+  function renderUsersTable(users) {
+    document.getElementById('usersTbody').innerHTML = users.map(u => {
+      const rc = u.Role === 'admin' ? 'badge-warning' : 'badge-info';
+      return `<tr>
+        <td><strong>${u.Username}</strong></td>
+        <td>${u.F_Name} ${u.L_Name}</td>
+        <td style="font-size:0.85rem;">${u.City}, ${u.State}<br><small>${u.PinCode}</small></td>
+        <td style="font-size:0.82rem;">${u.mobiles || '—'}</td>
+        <td><span class="badge ${rc}">${u.Role}</span></td>
+        <td style="text-align:center;">${u.ticket_count}</td>
+        <td>
+          <div class="flex gap-1">
+            ${u.Role === 'user'
+              ? `<button class="btn btn-gold btn-sm" onclick="promoteUser('${u.Username}')">⬆️ Admin</button>`
+              : `<button class="btn btn-outline btn-sm" onclick="demoteUser('${u.Username}')">⬇️ User</button>`}
+            ${u.Role !== 'admin' ? `<button class="btn btn-danger btn-sm" onclick="deleteUserAdmin('${u.Username}')">🗑️</button>` : ''}
+          </div>
+        </td>
+      </tr>`;
+    }).join('') || '<tr><td colspan="7" style="text-align:center;">No users found.</td></tr>';
+  }
+
+  function filterUsers(role) {
+    const filtered = role ? allUsers.filter(u=>u.Role===role) : allUsers;
+    renderUsersTable(filtered);
+  }
+
+  async function promoteUser(username) {
+    if (!confirm(`Promote ${username} to Admin?`)) return;
+    showLoader(true);
+    try {
+      await api('PATCH', `/api/admin/users/${username}/role`, { role: 'admin' });
+      showAlert(`${username} promoted to admin.`, 'success', 'alertBox');
+      await loadUsers();
+    } catch(e) { showAlert(e.message,'danger','alertBox'); } finally { showLoader(false); }
+  }
+
+  async function demoteUser(username) {
+    if (!confirm(`Demote ${username} to regular user?`)) return;
+    showLoader(true);
+    try {
+      await api('PATCH', `/api/admin/users/${username}/role`, { role: 'user' });
+      showAlert(`${username} demoted to user.`, 'success', 'alertBox');
+      await loadUsers();
+    } catch(e) { showAlert(e.message,'danger','alertBox'); } finally { showLoader(false); }
+  }
+
+  async function deleteUserAdmin(username) {
+    if (!confirm(`Permanently delete user "${username}" and all their data?`)) return;
+    showLoader(true);
+    try {
+      await api('DELETE', `/api/admin/users/${username}`);
+      showAlert(`User ${username} deleted.`, 'success', 'alertBox');
+      await loadUsers();
+    } catch(e) { showAlert(e.message,'danger','alertBox'); } finally { showLoader(false); }
+  }
+
+  function filterBookings(status) {
+    const filtered = status ? allBookings.filter(b=>b.Ticket_Status===status) : allBookings;
+    renderBookingsTable(filtered);
+  }
+
+  /* ── CRUD Operations ────────────────────────────────────── */
+  async function addTrain() {
+    const payload = {
+      train_no: document.getElementById('t_no').value,
+      train_name: document.getElementById('t_name').value,
+      source: document.getElementById('t_src').value,
+      destination: document.getElementById('t_dst').value,
+      arr_time: document.getElementById('t_arr').value,
+      dep_time: document.getElementById('t_dep').value,
+      distance: document.getElementById('t_dist').value,
+      seat_available: document.getElementById('t_seats').value,
+      stop_no: document.getElementById('t_stop').value,
+    };
+    if (Object.values(payload).some(v=>!v)) { showAlert('Fill all train fields.','danger','alertBox'); return; }
+    showLoader(true);
+    try {
+      await api('POST','/api/trains', payload);
+      showAlert('Train added!','success','alertBox');
+      await loadTrains();
+    } catch(e){ showAlert(e.message,'danger','alertBox'); } finally { showLoader(false); }
+  }
+
+  function openEditTrain(t) {
+    document.getElementById('et_no').value    = t.Train_no;
+    document.getElementById('et_name').value  = t.Train_name;
+    document.getElementById('et_src').value   = t.Source;
+    document.getElementById('et_dst').value   = t.Destination;
+    document.getElementById('et_arr').value   = t.Arr_time;
+    document.getElementById('et_dep').value   = t.Dep_time;
+    document.getElementById('et_dist').value  = t.Distance;
+    document.getElementById('et_seats').value = t.Seat_available;
+    document.getElementById('et_stop').value  = t.Stop_no;
+    openModal('editTrainModal');
+  }
+
+  async function updateTrain() {
+    const no = document.getElementById('et_no').value;
+    const payload = {
+      train_name: document.getElementById('et_name').value,
+      source: document.getElementById('et_src').value,
+      destination: document.getElementById('et_dst').value,
+      arr_time: document.getElementById('et_arr').value,
+      dep_time: document.getElementById('et_dep').value,
+      distance: document.getElementById('et_dist').value,
+      seat_available: document.getElementById('et_seats').value,
+      stop_no: document.getElementById('et_stop').value,
+    };
+    showLoader(true);
+    try {
+      await api('PUT',`/api/trains/${no}`, payload);
+      closeModal('editTrainModal');
+      showAlert('Train updated!','success','alertBox');
+      await loadTrains();
+    } catch(e){ showAlert(e.message,'danger','alertBox'); } finally{ showLoader(false); }
+  }
+
+  async function deleteTrain(no) {
+    if (!confirm(`Delete train #${no}? This cannot be undone.`)) return;
+    showLoader(true);
+    try {
+      await api('DELETE',`/api/trains/${no}`);
+      showAlert('Train deleted.','success','alertBox');
+      await loadTrains();
+    } catch(e){ showAlert(e.message,'danger','alertBox'); } finally{ showLoader(false); }
+  }
+
+  async function addRoute() {
+    const name = document.getElementById('r_name').value.trim();
+    if (!name) { showAlert('Enter stop name.','danger','alertBox'); return; }
+    showLoader(true);
+    try {
+      await api('POST','/api/trains/routes/add',{stop_name:name});
+      document.getElementById('r_name').value='';
+      showAlert('Stop added!','success','alertBox');
+      await loadRoutes();
+    } catch(e){ showAlert(e.message,'danger','alertBox'); } finally{ showLoader(false); }
+  }
+
+  async function updateRoute(stop_no) {
+    const name = document.getElementById(`redit-${stop_no}`).value.trim();
+    if (!name) { showAlert('Enter stop name.','danger','alertBox'); return; }
+    showLoader(true);
+    try {
+      await api('PUT',`/api/trains/routes/${stop_no}`,{stop_name:name});
+      showAlert('Stop updated!','success','alertBox');
+      await loadRoutes();
+    } catch(e){ showAlert(e.message,'danger','alertBox'); } finally{ showLoader(false); }
+  }
+
+  async function deleteRoute(stop_no) {
+    if (!confirm(`Delete stop #${stop_no}?`)) return;
+    showLoader(true);
+    try {
+      await api('DELETE',`/api/trains/routes/${stop_no}`);
+      showAlert('Stop deleted.','success','alertBox');
+      await loadRoutes();
+    } catch(e){ showAlert(e.message,'danger','alertBox'); } finally{ showLoader(false); }
+  }
+
+  async function addClassFare() {
+    const payload = {
+      train_no: document.getElementById('c_train').value,
+      class_type: document.getElementById('c_type').value,
+      fare: document.getElementById('c_fare').value,
+    };
+    if (!payload.fare) { showAlert('Enter fare.','danger','alertBox'); return; }
+    showLoader(true);
+    try {
+      await api('POST','/api/trains/class/add',payload);
+      document.getElementById('c_fare').value='';
+      showAlert('Class added!','success','alertBox');
+      await loadTrains();
+    } catch(e){ showAlert(e.message,'danger','alertBox'); } finally{ showLoader(false); }
+  }
+
+  async function updateClass(train_no, class_type) {
+    const fare = document.getElementById(`fare-${train_no}-${class_type}`).value;
+    showLoader(true);
+    try {
+      await api('PUT',`/api/trains/class/${train_no}/${class_type}`,{fare});
+      showAlert('Fare updated!','success','alertBox');
+    } catch(e){ showAlert(e.message,'danger','alertBox'); } finally{ showLoader(false); }
+  }
+
+  async function deleteClass(train_no, class_type) {
+    if (!confirm(`Remove ${class_type} from train #${train_no}?`)) return;
+    showLoader(true);
+    try {
+      await api('DELETE',`/api/trains/class/${train_no}/${class_type}`);
+      showAlert('Class removed.','success','alertBox');
+      await loadTrains();
+    } catch(e){ showAlert(e.message,'danger','alertBox'); } finally{ showLoader(false); }
+  }
+
+  async function adminCancel(pnr) {
+    if (!confirm(`Cancel ticket ${pnr}?`)) return;
+    showLoader(true);
+    try {
+      await api('PATCH',`/api/tickets/${pnr}/cancel`);
+      showAlert('Ticket cancelled.','success','alertBox');
+      await loadOverview();
+      renderBookingsTable(allBookings);
+    } catch(e){ showAlert(e.message,'danger','alertBox'); } finally{ showLoader(false); }
+  }
+
+  /* ── Section switcher ───────────────────────────────────── */
+  const sections = ['overview','trains','routes','classes','bookings','payments','users','report'];
+  function showSection(sec) {
+    sections.forEach(s => {
+      document.getElementById('sec-'+s).classList.toggle('hidden', s!==sec);
+      document.getElementById('nav-'+s).classList.toggle('active', s===sec);
+    });
+    if (sec==='bookings') renderBookingsTable(allBookings);
+    if (sec==='payments') loadPayments();
+    if (sec==='users')    loadUsers();
+    if (sec==='report')   loadRevenueReport();
+  }
+
+  function openModal(id)  { document.getElementById(id).classList.add('active'); }
+  function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+</script>
+
+<style>
+  @media(max-width:768px){ #adminGrid{grid-template-columns:1fr !important;} }
+</style>
+</body>
+</html>

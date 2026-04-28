@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Book Ticket — Bharatiya Rail Seva</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="navbar-inner">
+    <a href="index.html" class="navbar-brand">
+      <span class="brand-icon">🚂</span>
+      <div>
+        <div class="brand-name">Bharatiya Rail Seva</div>
+        <div class="brand-sub">Indian Railway Reservation</div>
+      </div>
+    </a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="trains.html">Trains</a></li>
+      <li><a href="booking.html" class="active">Book Ticket</a></li>
+      <li><a href="pnr.html">PNR Status</a></li>
+      <li><a href="dashboard.html" id="dashboardLink" class="hidden">Dashboard</a></li>
+      <li><a href="admin.html"     id="adminLink"     class="hidden">Admin</a></li>
+      <li><a href="login.html"     id="loginLink"     class="nav-btn">Login</a></li>
+      <li><a href="#"              id="logoutLink"    class="nav-btn hidden" onclick="logout()">Logout</a></li>
+    </ul>
+    <button class="hamburger" onclick="toggleNav()"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<!-- Page Header -->
+<div style="background:linear-gradient(135deg,var(--brown),var(--vermillion-dk));padding:3rem 2rem;text-align:center;border-bottom:3px solid var(--gold);">
+  <h1 style="font-family:'Cinzel Decorative',serif;color:var(--gold-lt);margin-bottom:0.5rem;">🎫 Book Your Ticket</h1>
+  <p style="color:var(--cream-dk);">Fill in your details and secure your journey</p>
+</div>
+
+<div class="section" style="max-width:900px;">
+
+  <!-- Step Indicator -->
+  <div style="display:flex;gap:0.5rem;align-items:center;justify-content:center;flex-wrap:wrap;margin-bottom:2rem;">
+    <div class="step-indicator active" id="step1ind">① Select Train</div>
+    <div style="color:var(--gold);font-size:1.2rem;">→</div>
+    <div class="step-indicator" id="step2ind">② Passenger Details</div>
+    <div style="color:var(--gold);font-size:1.2rem;">→</div>
+    <div class="step-indicator" id="step3ind">③ Payment</div>
+    <div style="color:var(--gold);font-size:1.2rem;">→</div>
+    <div class="step-indicator" id="step4ind">④ Confirmation</div>
+  </div>
+
+  <div id="alertBox"></div>
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <!-- STEP 1: Select Train                                    -->
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <div id="step1" class="card">
+    <div class="card-header">🚂 Step 1 — Select Train &amp; Class</div>
+    <div class="card-body">
+
+      <!-- Search bar -->
+      <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:1rem;margin-bottom:1.5rem;">
+        <div class="form-group">
+          <label>🛫 From Station</label>
+          <input type="text" id="bookSrc" placeholder="New Delhi" list="stationList" />
+        </div>
+        <div class="form-group">
+          <label>🛬 To Station</label>
+          <input type="text" id="bookDst" placeholder="Mumbai CST" list="stationList" />
+        </div>
+        <div style="display:flex;align-items:flex-end;">
+          <button class="btn btn-primary" onclick="searchForBooking()">🔍 Search</button>
+        </div>
+      </div>
+      <datalist id="stationList"></datalist>
+
+      <!-- Train results -->
+      <div id="bookingTrainList"></div>
+
+      <!-- ── Selected Train Summary Box ── -->
+      <div id="selectedTrainBox" class="hidden"
+           style="background:var(--cream-dk);border:2px solid var(--gold);border-radius:var(--radius);padding:1.25rem;margin-top:1.25rem;">
+
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:0.5rem;margin-bottom:1rem;">
+          <div>
+            <div style="font-family:'Cinzel',serif;font-weight:700;color:var(--brown);font-size:1.05rem;" id="selTrainName"></div>
+            <div style="font-size:0.82rem;color:var(--text-mid);" id="selTrainNo"></div>
+          </div>
+          <div style="font-weight:700;color:var(--vermillion);font-size:1rem;" id="selRoute"></div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:1rem;align-items:end;">
+          <div class="form-group">
+            <label>🎟️ Select Class</label>
+            <select id="selClass" onchange="updateFare()">
+              <option value="">-- Choose Class --</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>📅 Journey Date</label>
+            <input type="date" id="journeyDate" />
+          </div>
+          <div style="background:linear-gradient(135deg,var(--saffron),var(--vermillion));color:#fff;padding:0.65rem 1.1rem;border-radius:var(--radius);font-family:'Cinzel',serif;font-size:1rem;text-align:center;min-width:100px;">
+            ₹ <span id="fareDisplay">--</span>
+          </div>
+        </div>
+
+        <div style="text-align:center;margin-top:1.25rem;">
+          <button class="btn btn-gold btn-lg" onclick="goToStep2()">
+            Continue to Passenger Details →
+          </button>
+        </div>
+      </div><!-- end selectedTrainBox -->
+    </div>
+  </div><!-- end step1 -->
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <!-- STEP 2: Passenger Details                              -->
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <div id="step2" class="card hidden">
+    <div class="card-header">👤 Step 2 — Passenger Details</div>
+    <div class="card-body">
+
+      <div style="background:var(--cream-dk);border-radius:var(--radius);padding:1rem;margin-bottom:1.5rem;font-size:0.9rem;">
+        <strong style="color:var(--brown);">Booking Summary:</strong>
+        <span id="step2Summary" style="color:var(--text-mid);margin-left:0.5rem;"></span>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:1rem;">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+          <div class="form-group">
+            <label>🪪 Passenger ID (Aadhaar / Passport)</label>
+            <input type="text" id="passengerId" placeholder="e.g. 1234 5678 9012" maxlength="20" />
+          </div>
+          <div class="form-group">
+            <label>👤 Passenger Full Name</label>
+            <input type="text" id="passengerName" placeholder="Name as on ID" />
+          </div>
+        </div>
+        <div style="display:flex;gap:1rem;flex-wrap:wrap;">
+          <button class="btn btn-outline" onclick="goToStep1()">← Back</button>
+          <button class="btn btn-primary btn-lg" style="flex:1;min-width:200px;" onclick="bookTicket()">
+            Book Ticket &amp; Proceed to Payment →
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <!-- STEP 3: Payment                                        -->
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <div id="step3" class="card hidden">
+    <div class="card-header">💳 Step 3 — Payment</div>
+    <div class="card-body">
+
+      <!-- Booking confirmed ribbon -->
+      <div class="ticket-card" style="margin-bottom:1.25rem;">
+        <div class="pnr-number" id="confirmedPNR"></div>
+        <div style="display:flex;gap:1.25rem;flex-wrap:wrap;font-size:0.9rem;margin-top:0.5rem;">
+          <span>🚂 <span id="confTrain"></span></span>
+          <span>💺 Seat: <strong id="confSeat"></strong></span>
+          <span>🎟️ <span id="confClass"></span></span>
+          <span>📅 <span id="confDate"></span></span>
+          <span style="font-weight:700;color:var(--saffron);font-size:1rem;">₹<span id="confFare"></span></span>
+        </div>
+        <div style="margin-top:0.5rem;">
+          <span class="badge badge-success">✅ Ticket Reserved — Complete payment to confirm</span>
+        </div>
+      </div>
+
+      <!-- Payment form -->
+      <div style="display:flex;flex-direction:column;gap:1rem;">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+          <div class="form-group">
+            <label>🏦 Bank Name</label>
+            <select id="bankName">
+              <option value="">Select your bank</option>
+              <option>SBI Bank</option>
+              <option>HDFC Bank</option>
+              <option>ICICI Bank</option>
+              <option>Axis Bank</option>
+              <option>Kotak Bank</option>
+              <option>Punjab National Bank</option>
+              <option>Bank of Baroda</option>
+              <option>Canara Bank</option>
+              <option>Union Bank</option>
+              <option>IndusInd Bank</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>💳 Card Number (16 digits)</label>
+            <input type="text" id="cardNumber" placeholder="1234 5678 9012 3456"
+                   maxlength="19" oninput="fmtCard(this)" autocomplete="cc-number" />
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+          <div class="form-group">
+            <label>📅 Expiry (MM/YY)</label>
+            <input type="text" id="cardExpiry" placeholder="08/26" maxlength="5" oninput="fmtExpiry(this)" />
+          </div>
+          <div class="form-group">
+            <label>🔒 CVV</label>
+            <input type="password" id="cardCVV" placeholder="• • •" maxlength="4" />
+          </div>
+        </div>
+        <div style="display:flex;gap:1rem;flex-wrap:wrap;">
+          <button class="btn btn-outline" onclick="goToStep2()">← Back</button>
+          <button class="btn btn-primary btn-lg" style="flex:1;" onclick="makePayment()">
+            💳 Pay ₹<span id="payAmount">--</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <!-- STEP 4: Confirmation                                   -->
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <div id="step4" class="card hidden" style="border:3px solid var(--gold);">
+    <div class="card-header" style="background:linear-gradient(135deg,var(--success),#388E3C);">
+      ✅ Booking Confirmed!
+    </div>
+    <div class="card-body" style="text-align:center;">
+      <div style="font-size:4rem;margin-bottom:1rem;">🎉</div>
+      <h2 style="color:var(--success);margin-bottom:0.5rem;">Journey Booked Successfully!</h2>
+      <p style="color:var(--text-mid);margin-bottom:2rem;">Your ticket has been reserved and payment received. Safe travels! 🪷</p>
+
+      <div class="ticket-card" style="text-align:left;max-width:520px;margin:0 auto 2rem;">
+        <div class="pnr-number" id="finalPNR"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.6rem;font-size:0.9rem;margin-top:1rem;">
+          <div><strong>🚂 Train:</strong> <span id="finalTrain"></span></div>
+          <div><strong>💺 Seat:</strong> <span id="finalSeat"></span></div>
+          <div><strong>🎟️ Class:</strong> <span id="finalClass"></span></div>
+          <div><strong>📅 Date:</strong> <span id="finalDate"></span></div>
+          <div><strong>💰 Paid:</strong> <span id="finalAmount" style="color:var(--saffron);font-weight:700;"></span></div>
+          <div><strong>🏦 Bank:</strong> <span id="finalBank"></span></div>
+          <div style="grid-column:1/-1;"><strong>🔖 TXN:</strong> <code id="finalTxn" style="font-size:0.8rem;"></code></div>
+          <div style="grid-column:1/-1;"><strong>👤 Passenger:</strong> <span id="finalPassenger"></span></div>
+        </div>
+        <div style="margin-top:0.75rem;">
+          <span class="badge badge-success" style="font-size:0.85rem;">✅ Payment Successful</span>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:0.75rem;justify-content:center;flex-wrap:wrap;">
+        <a href="dashboard.html" class="btn btn-gold">📋 My Bookings</a>
+        <a href="booking.html"   class="btn btn-outline">🎫 Book Another</a>
+        <button class="btn btn-primary" onclick="window.print()">🖨️ Print Ticket</button>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end .section -->
+
+<footer>
+  <div class="footer-bottom"><p>© 2024 Bharatiya Rail Seva. DBMS Project.</p></div>
+</footer>
+<div class="loader-overlay" id="loader"><div class="loader-spin"></div></div>
+
+<style>
+.step-indicator {
+  padding: 0.45rem 1.1rem;
+  border-radius: 25px;
+  font-family: 'Cinzel', serif;
+  font-size: 0.8rem;
+  font-weight: 600;
+  background: var(--cream-dk);
+  color: var(--text-mid);
+  border: 2px solid var(--cream-dk);
+  transition: all 0.3s;
+}
+.step-indicator.active {
+  background: linear-gradient(135deg, var(--saffron), var(--vermillion));
+  color: #fff;
+  border-color: var(--saffron);
+  box-shadow: 0 2px 12px rgba(255,107,0,.3);
+}
+.step-indicator.done {
+  background: var(--success);
+  color: #fff;
+  border-color: var(--success);
+}
+@media(max-width:600px){
+  #selectedTrainBox > div:nth-child(2){ grid-template-columns:1fr !important; }
+}
+</style>
+
+<script src="script.js"></script>
+<script>
+/* ─────────────────────────────────────────────────────────────
+   Booking page state
+───────────────────────────────────────────────────────────── */
+var selectedTrain  = null;
+var fareMap        = {};   // {classType: fare}
+var bookingResult  = null;
+var paymentResult  = null;
+
+/* ── Init ───────────────────────────────────────────────────── */
+document.addEventListener('DOMContentLoaded', async function() {
+  requireLogin();
+  updateNav();
+
+  // Set min date = today
+  var today = new Date().toISOString().split('T')[0];
+  document.getElementById('journeyDate').min = today;
+  document.getElementById('journeyDate').value = today;
+
+  // ── Pre-select train coming from trains.html ──────────────
+  var params  = new URLSearchParams(window.location.search);
+  var trainNo = params.get('train_no');
+  if (trainNo) {
+    showLoader(true);
+    try {
+      // getTrainById returns classes as ARRAY [{Class_type, Fare}]
+      var train = await api('GET', '/api/trains/' + trainNo);
+      selectTrain(train);
+      // Show the card (no Book/Select button needed — already selected)
+      document.getElementById('bookingTrainList').innerHTML = renderTrainCard(train, false, false);
+    } catch(e) {
+      showAlert('Could not load train details. ' + (e.message||''), 'danger', 'alertBox');
+    } finally { showLoader(false); }
+  }
+
+  // ── Load station datalist ─────────────────────────────────
+  try {
+    var trains = await api('GET', '/api/trains');
+    var dl = document.getElementById('stationList');
+    var st = new Set();
+    trains.forEach(function(t){ st.add(t.Source); st.add(t.Destination); });
+    dl.innerHTML = Array.from(st).map(function(s){ return '<option value="'+s+'">'; }).join('');
+  } catch(e) {}
+});
+
+/* ── STEP 1: Search trains ──────────────────────────────────── */
+async function searchForBooking() {
+  var src = document.getElementById('bookSrc').value.trim();
+  var dst = document.getElementById('bookDst').value.trim();
+  if (!src || !dst) { showAlert('Enter both source and destination.', 'danger', 'alertBox'); return; }
+
+  showLoader(true);
+  try {
+    var trains = await api('GET', '/api/trains/search?source=' +
+      encodeURIComponent(src) + '&destination=' + encodeURIComponent(dst));
+    var el = document.getElementById('bookingTrainList');
+
+    if (!trains.length) {
+      el.innerHTML = '<div class="alert alert-info">No trains found for ' + src + ' → ' + dst + '.</div>';
+      document.getElementById('selectedTrainBox').classList.add('hidden');
+      selectedTrain = null;
+      return;
+    }
+    // Render with "Select This Train" button (showSelectBtn = true)
+    el.innerHTML = trains.map(function(t){ return renderTrainCard(t, false, true); }).join('');
+  } catch(e) {
+    showAlert('Search failed: ' + (e.message||''), 'danger', 'alertBox');
+  } finally { showLoader(false); }
+}
+
+/* ── selectTrain: called by handleSelectTrain() or directly on URL load ── */
+function selectTrain(train) {
+  selectedTrain = train;
+
+  document.getElementById('selTrainName').textContent = train.Train_name;
+  document.getElementById('selTrainNo').textContent   = '#' + train.Train_no;
+  document.getElementById('selRoute').textContent     = train.Source + '  →  ' + train.Destination;
+
+  /* ── Populate class dropdown ──────────────────────────────
+     CRITICAL: handle BOTH data shapes from the API:
+       • getTrainById  → classes is an ARRAY  [{Class_type, Fare}, …]
+       • getAllTrains   → classes is a STRING  "SL:550,3A:1450,2A:2100"
+       The old code had the if/else-if in wrong order so the array case
+       fell into an empty string split → no options.  Fixed below.
+  ─────────────────────────────────────────────────────────── */
+  fareMap = {};
+  var selClass = document.getElementById('selClass');
+  selClass.innerHTML = '<option value="">-- Choose Class --</option>';
+
+  var classPairs = [];  // [{cls: "SL", fare: 550}, …]
+
+  if (Array.isArray(train.classes)) {
+    // Shape from getTrainById
+    train.classes.forEach(function(c) {
+      classPairs.push({ cls: c.Class_type, fare: parseFloat(c.Fare) });
+    });
+  } else if (typeof train.classes === 'string' && train.classes.length > 0) {
+    // Shape from getAllTrains / search: "SL:550,3A:1450"
+    train.classes.split(',').forEach(function(p) {
+      var parts = p.split(':');
+      if (parts.length >= 2 && parts[0].trim()) {
+        classPairs.push({ cls: parts[0].trim(), fare: parseFloat(parts[1]) });
+      }
+    });
+  }
+
+  if (classPairs.length === 0) {
+    selClass.innerHTML += '<option disabled value="">No classes configured</option>';
+  } else {
+    classPairs.forEach(function(pair) {
+      fareMap[pair.cls] = pair.fare;
+      var opt = document.createElement('option');
+      opt.value       = pair.cls;
+      opt.textContent = pair.cls + ' — ₹' + pair.fare;
+      selClass.appendChild(opt);
+    });
+  }
+
+  document.getElementById('fareDisplay').textContent = '--';
+  document.getElementById('selectedTrainBox').classList.remove('hidden');
+  document.getElementById('selectedTrainBox').scrollIntoView({ behavior:'smooth', block:'nearest' });
+}
+
+/* ── Update fare when class is chosen ───────────────────────── */
+function updateFare() {
+  var cls  = document.getElementById('selClass').value;
+  var fare = cls ? (fareMap[cls] || '--') : '--';
+  document.getElementById('fareDisplay').textContent = fare;
+}
+
+/* ── Step navigation ────────────────────────────────────────── */
+function goToStep1() { setStep(1); }
+
+function goToStep2() {
+  if (!selectedTrain)  { showAlert('Please select a train first.',  'danger', 'alertBox'); return; }
+  var cls  = document.getElementById('selClass').value;
+  var date = document.getElementById('journeyDate').value;
+  if (!cls)  { showAlert('Please select a class.',        'danger', 'alertBox'); return; }
+  if (!date) { showAlert('Please choose a journey date.', 'danger', 'alertBox'); return; }
+
+  // Pre-fill passenger name from stored name
+  var stored = localStorage.getItem('rrs_fullname') || '';
+  if (stored && !document.getElementById('passengerName').value) {
+    document.getElementById('passengerName').value = stored;
+  }
+
+  document.getElementById('step2Summary').textContent =
+    selectedTrain.Train_name + ' | ' + selectedTrain.Source + ' → ' + selectedTrain.Destination +
+    ' | ' + cls + ' | ₹' + (fareMap[cls]||'--') + ' | ' + date;
+
+  setStep(2);
+}
+
+/* ── Book Ticket ────────────────────────────────────────────── */
+async function bookTicket() {
+  var pid   = document.getElementById('passengerId').value.trim();
+  var pname = document.getElementById('passengerName').value.trim();
+  if (!pid || !pname) {
+    showAlert('Please fill Passenger ID and Name.', 'danger', 'alertBox'); return;
+  }
+
+  showLoader(true);
+  try {
+    bookingResult = await api('POST', '/api/tickets/book', {
+      train_no:       selectedTrain.Train_no,
+      class_type:     document.getElementById('selClass').value,
+      journey_date:   document.getElementById('journeyDate').value,
+      passenger_id:   pid,
+      passenger_name: pname,
+    });
+
+    // Populate Step 3
+    document.getElementById('confirmedPNR').textContent = '🎫 PNR: ' + bookingResult.pnr_no;
+    document.getElementById('confTrain').textContent    = selectedTrain.Train_name;
+    document.getElementById('confSeat').textContent     = bookingResult.seat_no;
+    document.getElementById('confClass').textContent    = bookingResult.class_type;
+    document.getElementById('confDate').textContent     = bookingResult.journey_date;
+    document.getElementById('confFare').textContent     = bookingResult.fare;
+    document.getElementById('payAmount').textContent    = bookingResult.fare;
+    setStep(3);
+  } catch(e) {
+    showAlert(e.message || 'Booking failed. Please try again.', 'danger', 'alertBox');
+  } finally { showLoader(false); }
+}
+
+/* ── Make Payment ───────────────────────────────────────────── */
+async function makePayment() {
+  var bank    = document.getElementById('bankName').value;
+  var cardRaw = document.getElementById('cardNumber').value.replace(/\s/g, '');
+  var cvv     = document.getElementById('cardCVV').value;
+  var expiry  = document.getElementById('cardExpiry').value;
+
+  if (!bank)            { showAlert('Please select a bank.',          'danger', 'alertBox'); return; }
+  if (!/^\d{16}$/.test(cardRaw)) { showAlert('Card number must be 16 digits.', 'danger', 'alertBox'); return; }
+  if (!/^\d{3,4}$/.test(cvv))   { showAlert('CVV must be 3-4 digits.',         'danger', 'alertBox'); return; }
+  if (!expiry)          { showAlert('Please enter card expiry.',       'danger', 'alertBox'); return; }
+
+  showLoader(true);
+  try {
+    paymentResult = await api('POST', '/api/payments', {
+      pnr_no:  bookingResult.pnr_no,
+      amount:  bookingResult.fare,
+      bank:    bank,
+      card_no: cardRaw,
+    });
+
+    // Populate Step 4
+    var pname = document.getElementById('passengerName').value.trim();
+    document.getElementById('finalPNR').textContent      = '🎫 PNR: ' + bookingResult.pnr_no;
+    document.getElementById('finalTrain').textContent    = selectedTrain.Train_name;
+    document.getElementById('finalSeat').textContent     = bookingResult.seat_no;
+    document.getElementById('finalClass').textContent    = bookingResult.class_type;
+    document.getElementById('finalDate').textContent     = bookingResult.journey_date;
+    document.getElementById('finalAmount').textContent   = '₹' + bookingResult.fare;
+    document.getElementById('finalBank').textContent     = bank;
+    document.getElementById('finalTxn').textContent      = paymentResult.transaction_id;
+    document.getElementById('finalPassenger').textContent= pname;
+    setStep(4);
+  } catch(e) {
+    showAlert(e.message || 'Payment failed. Please try again.', 'danger', 'alertBox');
+  } finally { showLoader(false); }
+}
+
+/* ── Set active step ────────────────────────────────────────── */
+function setStep(n) {
+  [1,2,3,4].forEach(function(i) {
+    document.getElementById('step' + i).classList.toggle('hidden', i !== n);
+    var ind = document.getElementById('step' + i + 'ind');
+    ind.classList.remove('active','done');
+    if (i === n) ind.classList.add('active');
+    if (i <  n) ind.classList.add('done');
+  });
+  window.scrollTo({ top: 80, behavior: 'smooth' });
+}
+
+/* ── Card / expiry formatters ───────────────────────────────── */
+function fmtCard(el) {
+  var v = el.value.replace(/\D/g,'').slice(0,16);
+  el.value = v.replace(/(.{4})/g,'$1 ').trim();
+}
+function fmtExpiry(el) {
+  var v = el.value.replace(/\D/g,'').slice(0,4);
+  if (v.length > 2) v = v.slice(0,2) + '/' + v.slice(2);
+  el.value = v;
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PNR Status — Bharatiya Rail Seva</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="navbar-inner">
+    <a href="index.html" class="navbar-brand">
+      <span class="brand-icon">🚂</span>
+      <div>
+        <div class="brand-name">Bharatiya Rail Seva</div>
+        <div class="brand-sub">Indian Railway Reservation</div>
+      </div>
+    </a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="trains.html">Trains</a></li>
+      <li><a href="booking.html">Book Ticket</a></li>
+      <li><a href="pnr.html" class="active">PNR Status</a></li>
+      <li><a href="dashboard.html" id="dashboardLink" class="hidden">Dashboard</a></li>
+      <li><a href="admin.html" id="adminLink" class="hidden">Admin</a></li>
+      <li><a href="login.html" id="loginLink" class="nav-btn">Login</a></li>
+      <li><a href="#" id="logoutLink" class="nav-btn hidden" onclick="logout()">Logout</a></li>
+    </ul>
+    <button class="hamburger" onclick="toggleNav()"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<!-- Header -->
+<div style="background:linear-gradient(135deg,var(--brown),var(--vermillion-dk));padding:3rem 2rem;text-align:center;border-bottom:3px solid var(--gold);">
+  <h1 style="font-family:'Cinzel Decorative',serif;color:var(--gold-lt);margin-bottom:0.5rem;">🔍 PNR Status</h1>
+  <p style="color:var(--cream-dk);">Check your ticket status anytime with your PNR number</p>
+</div>
+
+<div class="section" style="max-width:700px;">
+
+  <!-- Search box -->
+  <div class="card mb-3">
+    <div class="card-body">
+      <div class="flex gap-2 items-center" style="flex-wrap:wrap;">
+        <div class="form-group" style="flex:1;min-width:200px;">
+          <label>🎫 Enter PNR Number</label>
+          <input type="text" id="pnrInput" placeholder="e.g. PNR202411011234"
+                 style="text-transform:uppercase;" maxlength="20"
+                 onkeydown="if(event.key==='Enter') checkPNR()" />
+        </div>
+        <div style="display:flex;align-items:flex-end;">
+          <button class="btn btn-primary btn-lg" onclick="checkPNR()">🔍 Check Status</button>
+        </div>
+      </div>
+      <div id="alertBox"></div>
+    </div>
+  </div>
+
+  <!-- Result -->
+  <div id="pnrResult" class="hidden"></div>
+
+</div>
+
+<footer>
+  <div class="footer-bottom">
+    <p>© 2024 Bharatiya Rail Seva. DBMS Project.</p>
+  </div>
+</footer>
+
+<div class="loader-overlay" id="loader"><div class="loader-spin"></div></div>
+<script src="script.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    updateNav();
+    // Pre-fill PNR from URL
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('pnr')) {
+      document.getElementById('pnrInput').value = params.get('pnr');
+      checkPNR();
+    }
+  });
+
+  async function checkPNR() {
+    const pnr = document.getElementById('pnrInput').value.trim().toUpperCase();
+    if (!pnr) { showAlert('Please enter a PNR number.', 'danger', 'alertBox'); return; }
+    if (!localStorage.getItem('rrs_token')) {
+      showAlert('Please <a href="login.html">login</a> to check PNR status.', 'danger', 'alertBox'); return;
+    }
+    showLoader(true);
+    try {
+      const t = await api('GET', `/api/tickets/${pnr}`);
+      const statusClass = t.Status === 'Confirmed' ? 'badge-success'
+                        : t.Status === 'Cancelled' ? 'badge-danger' : 'badge-warning';
+      const payStatusClass = t.Payment_Status === 'Success' ? 'badge-success'
+                           : t.Payment_Status === 'Refunded' ? 'badge-warning' : 'badge-danger';
+
+      document.getElementById('pnrResult').classList.remove('hidden');
+      document.getElementById('pnrResult').innerHTML = `
+        <div class="ticket-card">
+          <div class="pnr-number">🎫 ${t.PNR_No}</div>
+          <span class="badge ${statusClass}" style="margin-bottom:1rem;display:inline-block;">${t.Status}</span>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem;">
+            <div>
+              <p style="font-size:0.78rem;color:var(--text-mid);font-family:'Cinzel',serif;margin-bottom:0.2rem;">TRAIN</p>
+              <p style="font-weight:700;color:var(--brown);">${t.Train_name}</p>
+              <p style="font-size:0.82rem;color:var(--text-mid);">#${t.Train_no}</p>
+            </div>
+            <div>
+              <p style="font-size:0.78rem;color:var(--text-mid);font-family:'Cinzel',serif;margin-bottom:0.2rem;">PASSENGER</p>
+              <p style="font-weight:700;color:var(--brown);">${t.Passenger_name}</p>
+              <p style="font-size:0.82rem;color:var(--text-mid);">ID: ${t.Passenger_id}</p>
+            </div>
+            <div>
+              <p style="font-size:0.78rem;color:var(--text-mid);font-family:'Cinzel',serif;margin-bottom:0.2rem;">JOURNEY</p>
+              <p style="font-weight:600;">${t.Source} → ${t.Destination}</p>
+              <p style="font-size:0.82rem;color:var(--text-mid);">Date: ${t.Journey_date?.split('T')[0] || t.Journey_date}</p>
+            </div>
+            <div>
+              <p style="font-size:0.78rem;color:var(--text-mid);font-family:'Cinzel',serif;margin-bottom:0.2rem;">CLASS & SEAT</p>
+              <p style="font-weight:700;color:var(--saffron);">${t.Class_type}</p>
+              <p style="font-size:0.82rem;color:var(--text-mid);">Seat: ${t.Seat_no}</p>
+            </div>
+            <div>
+              <p style="font-size:0.78rem;color:var(--text-mid);font-family:'Cinzel',serif;margin-bottom:0.2rem;">DEP / ARR</p>
+              <p style="font-weight:600;">${t.Dep_time} / ${t.Arr_time}</p>
+            </div>
+            <div>
+              <p style="font-size:0.78rem;color:var(--text-mid);font-family:'Cinzel',serif;margin-bottom:0.2rem;">PAYMENT</p>
+              <p style="font-weight:700;">${t.Amount ? '₹' + t.Amount : 'Pending'}</p>
+              ${t.Payment_Status ? `<span class="badge ${payStatusClass}">${t.Payment_Status}</span>` : ''}
+            </div>
+          </div>
+
+          ${t.Transaction_ID ? `<p style="font-size:0.78rem;color:var(--text-mid);">Transaction ID: <code>${t.Transaction_ID}</code> | Bank: ${t.Bank}</p>` : ''}
+        </div>
+
+        ${t.Status === 'Confirmed' ? `
+        <div class="text-center mt-2">
+          <button class="btn btn-danger" onclick="cancelTicket('${t.PNR_No}')">❌ Cancel Ticket</button>
+        </div>` : ''}
+      `;
+    } catch (e) {
+      document.getElementById('pnrResult').classList.add('hidden');
+      showAlert(e.message || 'PNR not found or you are not authorized.', 'danger', 'alertBox');
+    } finally { showLoader(false); }
+  }
+
+  async function cancelTicket(pnr) {
+    if (!confirm(`Cancel ticket ${pnr}? Refund will be processed.`)) return;
+    showLoader(true);
+    try {
+      await api('PATCH', `/api/tickets/${pnr}/cancel`);
+      showAlert('Ticket cancelled. Refund initiated.', 'success', 'alertBox');
+      checkPNR();
+    } catch (e) {
+      showAlert(e.message || 'Cancellation failed.', 'danger', 'alertBox');
+    } finally { showLoader(false); }
+  }
+</script>
+</body>
+</html>

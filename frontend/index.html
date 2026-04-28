@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bharatiya Rail Seva — Railway Reservation System</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚂</text></svg>" />
+</head>
+<body>
+
+<!-- ── NAVBAR ──────────────────────────────────────────────── -->
+<nav class="navbar">
+  <div class="navbar-inner">
+    <a href="index.html" class="navbar-brand">
+      <span class="brand-icon">🚂</span>
+      <div>
+        <div class="brand-name">Bharatiya Rail Seva</div>
+        <div class="brand-sub">Indian Railway Reservation</div>
+      </div>
+    </a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="index.html" class="active">Home</a></li>
+      <li><a href="trains.html">Trains</a></li>
+      <li><a href="booking.html">Book Ticket</a></li>
+      <li><a href="pnr.html">PNR Status</a></li>
+      <li><a href="dashboard.html" id="dashboardLink" class="hidden">Dashboard</a></li>
+      <li><a href="admin.html" id="adminLink" class="hidden">Admin</a></li>
+      <li><a href="login.html" id="loginLink" class="nav-btn">Login</a></li>
+      <li><a href="#" id="logoutLink" class="nav-btn hidden" onclick="logout()">Logout</a></li>
+    </ul>
+    <button class="hamburger" onclick="toggleNav()" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- ── HERO ────────────────────────────────────────────────── -->
+<section class="hero">
+  <div class="hero-content">
+    <div class="hero-badge">🪔 सफर का आनंद • The Joy of Travel 🪔</div>
+    <h1>Bharatiya Rail Seva</h1>
+    <p>Book train tickets across India with ease. Safe, fast, and reliable railway reservations at your fingertips.</p>
+
+    <!-- Search Box -->
+    <div class="search-box">
+      <div class="search-grid">
+        <div class="form-group">
+          <label>🛫 From (Source)</label>
+          <input type="text" id="srcInput" placeholder="e.g. New Delhi" list="stationList" />
+        </div>
+        <div class="form-group">
+          <label>🛬 To (Destination)</label>
+          <input type="text" id="dstInput" placeholder="e.g. Mumbai CST" list="stationList" />
+        </div>
+        <div class="form-group">
+          <label>📅 Journey Date</label>
+          <input type="date" id="dateInput" />
+        </div>
+        <div>
+          <button class="btn btn-primary btn-lg" onclick="searchTrains()">🔍 Search</button>
+        </div>
+      </div>
+      <datalist id="stationList"></datalist>
+    </div>
+  </div>
+</section>
+
+<!-- ── SEARCH RESULTS (hidden until searched) ──────────────── -->
+<div id="searchResults" class="section hidden">
+  <div class="section-title">
+    <h2>🚉 Available Trains</h2>
+    <div class="section-divider">
+      <div class="divider-line"></div>
+      <span class="divider-ornament">❋</span>
+      <div class="divider-line r"></div>
+    </div>
+  </div>
+  <div id="trainList"></div>
+</div>
+
+<!-- ── FEATURES ────────────────────────────────────────────── -->
+<section class="section">
+  <div class="section-title">
+    <h2>Why Choose Bharatiya Rail Seva?</h2>
+    <div class="section-divider">
+      <div class="divider-line"></div>
+      <span class="divider-ornament">🪷</span>
+      <div class="divider-line r"></div>
+    </div>
+    <p style="color:var(--text-mid);margin-top:0.75rem">Built with care for every Indian traveller</p>
+  </div>
+  <div class="features-grid">
+    <div class="feature-card">
+      <span class="feature-icon">⚡</span>
+      <h3>Instant Booking</h3>
+      <p>Book your tickets in seconds with auto-generated PNR and seat assignment.</p>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">🔒</span>
+      <h3>Secure Payments</h3>
+      <p>Your payment details are protected with industry-standard encryption.</p>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">📱</span>
+      <h3>PNR Status</h3>
+      <p>Track your ticket status anytime, anywhere with your PNR number.</p>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">🗺️</span>
+      <h3>All India Coverage</h3>
+      <p>Access trains across all major routes connecting every corner of India.</p>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">💺</span>
+      <h3>Multiple Classes</h3>
+      <p>Choose from Sleeper, 3A, 2A, 1A, CC & EC classes to suit your budget.</p>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">🔁</span>
+      <h3>Easy Cancellation</h3>
+      <p>Cancel tickets effortlessly with automatic refund processing.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ── POPULAR TRAINS ───────────────────────────────────────── -->
+<section style="background:var(--cream-dk); padding: 3rem 0;">
+  <div class="section">
+    <div class="section-title">
+      <h2>Popular Trains</h2>
+      <div class="section-divider">
+        <div class="divider-line"></div>
+        <span class="divider-ornament">🚂</span>
+        <div class="divider-line r"></div>
+      </div>
+    </div>
+    <div id="popularTrains">
+      <p class="text-center" style="color:var(--text-mid)">Loading trains…</p>
+    </div>
+    <div class="text-center mt-3">
+      <a href="trains.html" class="btn btn-gold">View All Trains →</a>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOOTER ───────────────────────────────────────────────── -->
+<footer>
+  <div class="footer-grid">
+    <div>
+      <div class="footer-brand-name">🚂 Bharatiya Rail Seva</div>
+      <p class="footer-desc">India's trusted railway reservation portal. Connecting hearts and cities through the iron road since generations. <em>Yatra Sukham — Happy Journeys.</em></p>
+    </div>
+    <div class="footer-col">
+      <h4>Quick Links</h4>
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="trains.html">All Trains</a></li>
+        <li><a href="booking.html">Book Ticket</a></li>
+        <li><a href="pnr.html">PNR Status</a></li>
+        <li><a href="dashboard.html">My Bookings</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Account</h4>
+      <ul>
+        <li><a href="login.html">Login</a></li>
+        <li><a href="register.html">Register</a></li>
+        <li><a href="admin.html">Admin Panel</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2024 Bharatiya Rail Seva. Built with ❤️ for India. DBMS Project.</p>
+  </div>
+</footer>
+
+<!-- ── SCROLL TOP ───────────────────────────────────────────── -->
+<button class="scroll-top" id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<!-- ── LOADER ───────────────────────────────────────────────── -->
+<div class="loader-overlay" id="loader"><div class="loader-spin"></div></div>
+
+<script src="script.js"></script>
+<script>
+  // Load popular trains on homepage
+  document.addEventListener('DOMContentLoaded', async () => {
+    updateNav();
+    loadStationList();
+    // Set min date to today
+    document.getElementById('dateInput').min = new Date().toISOString().split('T')[0];
+    // Load first 4 trains as popular
+    try {
+      const trains = await api('GET', '/api/trains');
+      const container = document.getElementById('popularTrains');
+      if (!trains.length) { container.innerHTML = '<p class="text-center">No trains found.</p>'; return; }
+      container.innerHTML = trains.slice(0,4).map(t => renderTrainCard(t, true)).join('');
+    } catch { document.getElementById('popularTrains').innerHTML = '<p class="text-center text-saffron">Could not load trains.</p>'; }
+  });
+
+  async function loadStationList() {
+    try {
+      const trains = await api('GET', '/api/trains');
+      const stations = new Set();
+      trains.forEach(t => { stations.add(t.Source); stations.add(t.Destination); });
+      const dl = document.getElementById('stationList');
+      dl.innerHTML = [...stations].map(s => `<option value="${s}">`).join('');
+    } catch {}
+  }
+
+  async function searchTrains() {
+    const src = document.getElementById('srcInput').value.trim();
+    const dst = document.getElementById('dstInput').value.trim();
+    if (!src || !dst) { showAlert('Please enter both source and destination.', 'danger'); return; }
+    showLoader(true);
+    try {
+      const trains = await api('GET', `/api/trains/search?source=${encodeURIComponent(src)}&destination=${encodeURIComponent(dst)}`);
+      const container = document.getElementById('trainList');
+      const resultsDiv = document.getElementById('searchResults');
+      resultsDiv.classList.remove('hidden');
+      if (!trains.length) {
+        container.innerHTML = `<div class="alert alert-info">ℹ️ No trains found for <strong>${src} → ${dst}</strong>. Try different stations.</div>`;
+      } else {
+        container.innerHTML = trains.map(t => renderTrainCard(t, true)).join('');
+      }
+      resultsDiv.scrollIntoView({ behavior: 'smooth' });
+    } catch (e) {
+      showAlert('Search failed. Please try again.', 'danger');
+    } finally { showLoader(false); }
+  }
+</script>
+</body>
+</html>

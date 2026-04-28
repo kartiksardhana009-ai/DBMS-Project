@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>404 — Page Not Found | Bharatiya Rail Seva</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .not-found-container {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem;
+      background: linear-gradient(135deg, var(--brown) 0%, #2D1506 60%, var(--vermillion-dk) 100%);
+    }
+    .not-found-box {
+      max-width: 560px;
+    }
+    .error-code {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: clamp(5rem, 15vw, 9rem);
+      font-weight: 900;
+      color: transparent;
+      -webkit-text-stroke: 3px var(--gold);
+      text-shadow: 0 0 40px rgba(212,160,23,.3);
+      line-height: 1;
+      margin-bottom: 0.5rem;
+    }
+    .train-anim {
+      font-size: 3rem;
+      display: block;
+      margin: 1rem auto;
+      animation: trainGo 3s linear infinite;
+    }
+    @keyframes trainGo {
+      0%   { transform: translateX(-80px); opacity:0; }
+      15%  { opacity:1; }
+      85%  { opacity:1; }
+      100% { transform: translateX(80px); opacity:0; }
+    }
+  </style>
+</head>
+<body>
+<div class="not-found-container">
+  <div class="not-found-box">
+    <div class="error-code">404</div>
+    <span class="train-anim">🚂</span>
+    <h1 style="font-family:'Cinzel',serif;color:var(--gold-lt);font-size:1.8rem;margin-bottom:0.75rem;">
+      Train Left the Station!
+    </h1>
+    <p style="color:var(--cream-dk);margin-bottom:2rem;font-size:1.05rem;">
+      The page you're looking for has departed. It may have been moved, deleted, or the URL may be incorrect.
+    </p>
+    <div class="flex gap-2" style="justify-content:center;flex-wrap:wrap;">
+      <a href="index.html" class="btn btn-primary btn-lg">🏠 Back to Home</a>
+      <a href="trains.html" class="btn btn-gold btn-lg">🚂 Browse Trains</a>
+      <a href="booking.html" class="btn btn-outline btn-lg" style="color:var(--cream);border-color:var(--cream);">🎫 Book Ticket</a>
+    </div>
+    <p style="color:rgba(245,230,200,.4);font-size:0.8rem;margin-top:2rem;">
+      Bharatiya Rail Seva — <em>Yatra Sukham</em>
+    </p>
+  </div>
+</div>
+<script src="script.js"></script>
+</body>
+</html>

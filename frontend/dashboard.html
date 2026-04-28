@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — Bharatiya Rail Seva</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="navbar-inner">
+    <a href="index.html" class="navbar-brand">
+      <span class="brand-icon">🚂</span>
+      <div>
+        <div class="brand-name">Bharatiya Rail Seva</div>
+        <div class="brand-sub">Indian Railway Reservation</div>
+      </div>
+    </a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="trains.html">Trains</a></li>
+      <li><a href="booking.html">Book Ticket</a></li>
+      <li><a href="pnr.html">PNR Status</a></li>
+      <li><a href="dashboard.html" class="active" id="dashboardLink">Dashboard</a></li>
+      <li><a href="admin.html" id="adminLink" class="hidden">Admin</a></li>
+      <li><a href="#" id="logoutLink" class="nav-btn" onclick="logout()">Logout</a></li>
+    </ul>
+    <button class="hamburger" onclick="toggleNav()"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<div style="background:linear-gradient(135deg,var(--brown),var(--vermillion-dk));padding:2rem;border-bottom:3px solid var(--gold);">
+  <div style="max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:1rem;flex-wrap:wrap;">
+    <div class="user-avatar" style="margin:0;">👤</div>
+    <div>
+      <h1 style="font-family:'Cinzel Decorative',serif;color:var(--gold-lt);font-size:1.5rem;margin-bottom:0.2rem;">
+        Welcome, <span id="headerName"></span>!
+      </h1>
+      <p style="color:var(--cream-dk);font-size:0.9rem;">@<span id="headerUsername"></span></p>
+    </div>
+  </div>
+</div>
+
+<div style="max-width:1200px;margin:2rem auto;padding:0 1.5rem;display:grid;grid-template-columns:260px 1fr;gap:2rem;" id="dashboardGrid">
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div style="text-align:center;padding-bottom:1rem;border-bottom:1px solid var(--cream-dk);">
+      <div class="user-avatar">👤</div>
+      <div style="font-family:'Cinzel',serif;font-weight:700;color:var(--brown);margin-bottom:0.2rem;" id="sidebarName"></div>
+      <div style="font-size:0.8rem;color:var(--text-mid);" id="sidebarUsername"></div>
+    </div>
+    <ul class="sidebar-nav">
+      <li><a href="#" onclick="showTab('overview')" class="active" id="tab-overview">📊 Overview</a></li>
+      <li><a href="#" onclick="showTab('bookings')" id="tab-bookings">🎫 My Bookings</a></li>
+      <li><a href="#" onclick="showTab('profile')" id="tab-profile">👤 My Profile</a></li>
+      <li><a href="#" onclick="showTab('mobiles')" id="tab-mobiles">📱 Mobile Numbers</a></li>
+      <li><a href="booking.html" style="color:var(--saffron);">➕ Book New Ticket</a></li>
+      <li><a href="#" onclick="logout()" style="color:var(--danger);">🚪 Logout</a></li>
+    </ul>
+  </div>
+
+  <!-- Main content -->
+  <div>
+    <div id="alertBox"></div>
+
+    <!-- Overview Tab -->
+    <div id="overviewTab">
+      <div class="stats-grid" id="statsGrid">
+        <div class="stat-card"><div class="stat-value" id="statTotal">-</div><div class="stat-label">Total Bookings</div></div>
+        <div class="stat-card" style="border-color:var(--success);"><div class="stat-value" style="color:var(--success);" id="statConfirmed">-</div><div class="stat-label">Confirmed</div></div>
+        <div class="stat-card" style="border-color:var(--danger);"><div class="stat-value" style="color:var(--danger);" id="statCancelled">-</div><div class="stat-label">Cancelled</div></div>
+        <div class="stat-card" style="border-color:var(--gold);"><div class="stat-value" style="color:var(--gold-dk);" id="statSpend">-</div><div class="stat-label">Total Spent (₹)</div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">🕐 Recent Bookings</div>
+        <div class="card-body" id="recentBookings">
+          <p class="text-center" style="color:var(--text-mid);">Loading…</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bookings Tab -->
+    <div id="bookingsTab" class="hidden">
+      <div class="card">
+        <div class="card-header">🎫 All My Tickets</div>
+        <div class="card-body" id="allBookings">
+          <p class="text-center" style="color:var(--text-mid);">Loading…</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Profile Tab -->
+    <div id="profileTab" class="hidden">
+      <div class="card">
+        <div class="card-header">👤 My Profile</div>
+        <div class="card-body">
+          <form onsubmit="return false;" id="profileForm">
+            <div class="form-row">
+              <div class="form-group">
+                <label>First Name</label>
+                <input type="text" id="pf_name" readonly style="background:var(--cream-dk);" />
+              </div>
+              <div class="form-group">
+                <label>Last Name</label>
+                <input type="text" id="pl_name" readonly style="background:var(--cream-dk);" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Username</label>
+              <input type="text" id="pusername" readonly style="background:var(--cream-dk);" />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>City</label>
+                <input type="text" id="pcity" readonly style="background:var(--cream-dk);" />
+              </div>
+              <div class="form-group">
+                <label>State</label>
+                <input type="text" id="pstate" readonly style="background:var(--cream-dk);" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label>PIN Code</label>
+              <input type="text" id="ppincode" readonly style="background:var(--cream-dk);" />
+            </div>
+            <p style="font-size:0.82rem;color:var(--text-mid);margin-top:0.5rem;">
+              ℹ️ Profile editing is not supported in this demo. Contact admin for changes.
+            </p>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobiles Tab -->
+    <div id="mobilesTab" class="hidden">
+      <div class="card">
+        <div class="card-header">📱 My Mobile Numbers</div>
+        <div class="card-body">
+          <div id="mobileList" class="mb-3"></div>
+          <div style="display:flex;gap:0.75rem;align-items:flex-end;flex-wrap:wrap;">
+            <div class="form-group" style="flex:1;min-width:200px;">
+              <label>Add New Mobile Number</label>
+              <input type="tel" id="newMobile" placeholder="10-digit number" maxlength="10" pattern="\d{10}" />
+            </div>
+            <button class="btn btn-primary" onclick="addMobile()">➕ Add</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<footer>
+  <div class="footer-bottom"><p>© 2024 Bharatiya Rail Seva. DBMS Project.</p></div>
+</footer>
+
+<div class="loader-overlay" id="loader"><div class="loader-spin"></div></div>
+<script src="script.js"></script>
+<script>
+  let myTickets = [];
+  let profile   = {};
+
+  document.addEventListener('DOMContentLoaded', async () => {
+    requireLogin();
+    updateNav();
+    const name = localStorage.getItem('rrs_fullname') || localStorage.getItem('rrs_username');
+    const user = localStorage.getItem('rrs_username');
+    document.getElementById('headerName').textContent    = name;
+    document.getElementById('headerUsername').textContent= user;
+    document.getElementById('sidebarName').textContent   = name;
+    document.getElementById('sidebarUsername').textContent= '@' + user;
+
+    await Promise.all([loadTickets(), loadProfile()]);
+  });
+
+  async function loadTickets() {
+    try {
+      myTickets = await api('GET', '/api/tickets/my');
+      renderStats();
+      renderRecentBookings();
+      renderAllBookings();
+    } catch { showAlert('Could not load tickets.', 'danger', 'alertBox'); }
+  }
+
+  async function loadProfile() {
+    try {
+      profile = await api('GET', '/api/auth/profile');
+      document.getElementById('pf_name').value  = profile.F_Name;
+      document.getElementById('pl_name').value  = profile.L_Name;
+      document.getElementById('pusername').value= profile.Username;
+      document.getElementById('pcity').value    = profile.City;
+      document.getElementById('pstate').value   = profile.State;
+      document.getElementById('ppincode').value = profile.PinCode;
+      renderMobiles(profile.mobiles);
+    } catch {}
+  }
+
+  function renderStats() {
+    const confirmed  = myTickets.filter(t => t.Status === 'Confirmed').length;
+    const cancelled  = myTickets.filter(t => t.Status === 'Cancelled').length;
+    const totalSpent = myTickets.filter(t => t.Payment_Status === 'Success')
+                                .reduce((s,t) => s + parseFloat(t.Amount||0), 0);
+    document.getElementById('statTotal').textContent     = myTickets.length;
+    document.getElementById('statConfirmed').textContent = confirmed;
+    document.getElementById('statCancelled').textContent = cancelled;
+    document.getElementById('statSpend').textContent     = totalSpent.toFixed(0);
+  }
+
+  function ticketRow(t) {
+    const statusClass = t.Status === 'Confirmed' ? 'badge-success'
+                      : t.Status === 'Cancelled' ? 'badge-danger' : 'badge-warning';
+    const jd = t.Journey_date ? t.Journey_date.split('T')[0] : '';
+    return `
+      <div class="ticket-card" style="cursor:pointer;" onclick="window.location.href='pnr.html?pnr=${t.PNR_No}'">
+        <div class="flex justify-between items-center flex-wrap gap-1">
+          <div class="pnr-number" style="font-size:1rem;">${t.PNR_No}</div>
+          <span class="badge ${statusClass}">${t.Status}</span>
+        </div>
+        <div class="train-name" style="margin:0.5rem 0 0.3rem;">${t.Train_name}</div>
+        <div class="train-route" style="font-size:0.9rem;">
+          <span>${t.Source}</span>
+          <div class="route-line"></div>
+          <span>${t.Destination}</span>
+        </div>
+        <div class="flex gap-2 flex-wrap" style="font-size:0.82rem;color:var(--text-mid);">
+          <span>🎟️ ${t.Class_type}</span>
+          <span>💺 ${t.Seat_no}</span>
+          <span>📅 ${jd}</span>
+          ${t.Amount ? `<span style="color:var(--saffron);font-weight:700;">₹${t.Amount}</span>` : ''}
+        </div>
+        ${t.Status === 'Confirmed' ? `<div class="mt-1"><button class="btn btn-danger btn-sm" onclick="event.stopPropagation();cancelFromDash('${t.PNR_No}')">❌ Cancel</button></div>` : ''}
+      </div>`;
+  }
+
+  function renderRecentBookings() {
+    const el = document.getElementById('recentBookings');
+    const recent = myTickets.slice(0,3);
+    el.innerHTML = recent.length ? recent.map(ticketRow).join('') : '<p style="color:var(--text-mid);text-align:center;">No bookings yet. <a href="booking.html">Book your first ticket →</a></p>';
+  }
+
+  function renderAllBookings() {
+    const el = document.getElementById('allBookings');
+    el.innerHTML = myTickets.length ? myTickets.map(ticketRow).join('') : '<p style="color:var(--text-mid);text-align:center;">No bookings yet. <a href="booking.html">Book your first ticket →</a></p>';
+  }
+
+  function renderMobiles(mobiles) {
+    const list = mobiles ? mobiles.split(',') : [];
+    const el = document.getElementById('mobileList');
+    el.innerHTML = list.length
+      ? list.map(m => `
+          <div class="flex justify-between items-center" style="padding:0.6rem 0;border-bottom:1px solid var(--cream-dk);">
+            <span>📱 ${m}</span>
+            <button class="btn btn-danger btn-sm" onclick="deleteMobile('${m}')">Remove</button>
+          </div>`).join('')
+      : '<p style="color:var(--text-mid);">No mobile numbers added.</p>';
+  }
+
+  async function addMobile() {
+    const num = document.getElementById('newMobile').value.trim();
+    if (!/^\d{10}$/.test(num)) { showAlert('Enter valid 10-digit number.', 'danger', 'alertBox'); return; }
+    showLoader(true);
+    try {
+      await api('POST', '/api/auth/add-mobile', { mobile: num });
+      document.getElementById('newMobile').value = '';
+      await loadProfile();
+      showAlert('Mobile number added!', 'success', 'alertBox');
+    } catch (e) { showAlert(e.message, 'danger', 'alertBox'); }
+    finally { showLoader(false); }
+  }
+
+  async function deleteMobile(num) {
+    if (!confirm(`Remove ${num}?`)) return;
+    showLoader(true);
+    try {
+      await api('DELETE', `/api/auth/mobile/${num}`);
+      await loadProfile();
+      showAlert('Mobile number removed.', 'success', 'alertBox');
+    } catch (e) { showAlert(e.message, 'danger', 'alertBox'); }
+    finally { showLoader(false); }
+  }
+
+  async function cancelFromDash(pnr) {
+    if (!confirm(`Cancel ticket ${pnr}?`)) return;
+    showLoader(true);
+    try {
+      await api('PATCH', `/api/tickets/${pnr}/cancel`);
+      showAlert('Ticket cancelled.', 'success', 'alertBox');
+      await loadTickets();
+    } catch (e) { showAlert(e.message, 'danger', 'alertBox'); }
+    finally { showLoader(false); }
+  }
+
+  function showTab(tab) {
+    ['overview','bookings','profile','mobiles'].forEach(t => {
+      document.getElementById(t+'Tab').classList.toggle('hidden', t !== tab);
+      document.getElementById('tab-'+t).classList.toggle('active', t === tab);
+    });
+  }
+</script>
+
+<!-- Responsive sidebar -->
+<style>
+  @media (max-width:768px) {
+    #dashboardGrid { grid-template-columns:1fr !important; }
+  }
+</style>
+</body>
+</html>

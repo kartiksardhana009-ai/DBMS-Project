@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Register — Bharatiya Rail Seva</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div class="auth-container" style="padding: 2rem 1rem;">
+  <div class="auth-card" style="max-width:580px;">
+    <div class="auth-logo">
+      <div class="logo-icon">🪷</div>
+      <h2>Create Account</h2>
+      <p>Join Bharatiya Rail Seva — your journey begins here</p>
+    </div>
+
+    <div id="alertBox"></div>
+
+    <form class="auth-form" onsubmit="handleRegister(event)">
+      <div class="form-row">
+        <div class="form-group">
+          <label>First Name</label>
+          <input type="text" id="f_name" placeholder="Rahul" required />
+        </div>
+        <div class="form-group">
+          <label>Last Name</label>
+          <input type="text" id="l_name" placeholder="Sharma" required />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>👤 Username</label>
+        <input type="text" id="username" placeholder="rahul99" required
+               pattern="[a-zA-Z0-9_]{3,20}" title="3-20 characters, letters/numbers/underscore" />
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>🏙️ City</label>
+          <input type="text" id="city" placeholder="Mumbai" required />
+        </div>
+        <div class="form-group">
+          <label>🗺️ State</label>
+          <input type="text" id="state" placeholder="Maharashtra" required />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>📮 PIN Code</label>
+          <input type="text" id="pincode" placeholder="400001" required
+                 pattern="\d{6}" title="6-digit PIN code" maxlength="6" />
+        </div>
+        <div class="form-group">
+          <label>📱 Mobile Number</label>
+          <input type="tel" id="mobile" placeholder="9876543210" required
+                 pattern="\d{10}" title="10-digit mobile number" maxlength="10" />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>🔒 Password</label>
+          <input type="password" id="password" placeholder="Min 6 characters" required minlength="6" />
+        </div>
+        <div class="form-group">
+          <label>🔒 Confirm Password</label>
+          <input type="password" id="confirmPassword" placeholder="Re-enter password" required />
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-full btn-lg">✅ Create Account</button>
+    </form>
+
+    <div class="divider-text">or</div>
+    <div class="text-center">
+      <p style="font-size:0.88rem;color:var(--text-mid)">
+        Already have an account?
+        <a href="login.html" style="color:var(--saffron);font-weight:700">Login here →</a>
+      </p>
+      <p style="margin-top:0.5rem">
+        <a href="index.html" style="font-size:0.82rem;color:var(--text-mid)">← Back to Home</a>
+      </p>
+    </div>
+  </div>
+</div>
+
+<div class="loader-overlay" id="loader"><div class="loader-spin"></div></div>
+<script src="script.js"></script>
+<script>
+  if (localStorage.getItem('rrs_token')) window.location.href = 'dashboard.html';
+
+  async function handleRegister(e) {
+    e.preventDefault();
+    const pwd  = document.getElementById('password').value;
+    const cpwd = document.getElementById('confirmPassword').value;
+
+    if (pwd !== cpwd) {
+      showAlert('Passwords do not match.', 'danger', 'alertBox'); return;
+    }
+
+    const payload = {
+      username: document.getElementById('username').value.trim(),
+      f_name:   document.getElementById('f_name').value.trim(),
+      l_name:   document.getElementById('l_name').value.trim(),
+      city:     document.getElementById('city').value.trim(),
+      state:    document.getElementById('state').value.trim(),
+      pincode:  document.getElementById('pincode').value.trim(),
+      mobile:   document.getElementById('mobile').value.trim(),
+      password: pwd,
+    };
+
+    showLoader(true);
+    try {
+      const data = await api('POST', '/api/auth/register', payload);
+      localStorage.setItem('rrs_token',    data.token);
+      localStorage.setItem('rrs_username', data.username);
+      localStorage.setItem('rrs_fullname', data.username);
+      localStorage.setItem('rrs_role',     data.role);
+      showAlert('Registration successful! Redirecting…', 'success', 'alertBox');
+      setTimeout(() => window.location.href = 'dashboard.html', 900);
+    } catch (err) {
+      showAlert(err.message || 'Registration failed.', 'danger', 'alertBox');
+    } finally { showLoader(false); }
+  }
+</script>
+</body>
+</html>

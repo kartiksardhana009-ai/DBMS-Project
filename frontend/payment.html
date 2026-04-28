@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Payment — Bharatiya Rail Seva</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="navbar-inner">
+    <a href="index.html" class="navbar-brand">
+      <span class="brand-icon">🚂</span>
+      <div>
+        <div class="brand-name">Bharatiya Rail Seva</div>
+        <div class="brand-sub">Indian Railway Reservation</div>
+      </div>
+    </a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="dashboard.html" id="dashboardLink" class="hidden">Dashboard</a></li>
+      <li><a href="#" id="logoutLink" class="nav-btn hidden" onclick="logout()">Logout</a></li>
+    </ul>
+    <button class="hamburger" onclick="toggleNav()"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<div style="background:linear-gradient(135deg,var(--brown),var(--vermillion-dk));padding:2.5rem 2rem;text-align:center;border-bottom:3px solid var(--gold);">
+  <h1 style="font-family:'Cinzel Decorative',serif;color:var(--gold-lt);font-size:1.6rem;margin-bottom:0.4rem;">💳 Complete Payment</h1>
+  <p style="color:var(--cream-dk);">Secure payment for your railway ticket</p>
+</div>
+
+<div class="section" style="max-width:640px;">
+
+  <div id="alertBox"></div>
+
+  <!-- Ticket Summary (loaded from PNR URL param) -->
+  <div id="ticketSummary" class="ticket-card mb-3 hidden">
+    <div class="pnr-number" id="sumPNR"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.6rem;font-size:0.9rem;margin-top:0.75rem;">
+      <div>🚂 <strong id="sumTrain"></strong></div>
+      <div>🗺️ <span id="sumRoute"></span></div>
+      <div>💺 Seat: <strong id="sumSeat"></strong></div>
+      <div>🎟️ Class: <strong id="sumClass"></strong></div>
+      <div>📅 Date: <strong id="sumDate"></strong></div>
+      <div>💰 Amount: <strong style="color:var(--saffron);font-size:1.1rem;" id="sumAmount"></strong></div>
+    </div>
+    <div class="badge badge-warning mt-2">⏳ Payment Pending</div>
+  </div>
+
+  <!-- Already Paid Notice -->
+  <div id="alreadyPaid" class="hidden">
+    <div class="alert alert-success" style="font-size:1rem;">
+      ✅ Payment already completed for this ticket.
+      <a href="dashboard.html" class="btn btn-gold btn-sm" style="margin-left:1rem;">My Bookings</a>
+    </div>
+  </div>
+
+  <!-- Payment Form -->
+  <div class="card" id="paymentFormCard">
+    <div class="card-header">💳 Enter Payment Details</div>
+    <div class="card-body">
+      <form onsubmit="submitPayment(event)" class="auth-form" style="max-width:100%;">
+
+        <div class="form-group">
+          <label>🏦 Select Bank</label>
+          <select id="bank" required>
+            <option value="">-- Choose your bank --</option>
+            <option>SBI Bank</option>
+            <option>HDFC Bank</option>
+            <option>ICICI Bank</option>
+            <option>Axis Bank</option>
+            <option>Kotak Mahindra Bank</option>
+            <option>Punjab National Bank</option>
+            <option>Bank of Baroda</option>
+            <option>Canara Bank</option>
+            <option>Union Bank of India</option>
+            <option>IndusInd Bank</option>
+            <option>Yes Bank</option>
+            <option>Federal Bank</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>💳 Card Number</label>
+          <input type="text" id="cardNumber" placeholder="1234  5678  9012  3456"
+                 maxlength="19" autocomplete="cc-number"
+                 oninput="formatCardInput(this)" required />
+          <div style="display:flex;gap:0.5rem;margin-top:0.4rem;flex-wrap:wrap;">
+            <span style="font-size:1.2rem;" title="Visa">💳</span>
+            <span style="font-size:0.72rem;color:var(--text-mid);">Visa · Mastercard · RuPay · Amex accepted</span>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>📅 Expiry Date</label>
+            <input type="text" id="expiry" placeholder="MM / YY" maxlength="7"
+                   autocomplete="cc-exp" oninput="formatExpiryInput(this)" required />
+          </div>
+          <div class="form-group">
+            <label>🔒 CVV</label>
+            <input type="password" id="cvv" placeholder="• • •"
+                   maxlength="4" autocomplete="cc-csc" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>👤 Name on Card</label>
+          <input type="text" id="cardName" placeholder="RAHUL SHARMA"
+                 style="text-transform:uppercase;" autocomplete="cc-name" required />
+        </div>
+
+        <!-- Amount display -->
+        <div style="background:linear-gradient(135deg,var(--saffron),var(--vermillion));border-radius:var(--radius);padding:1rem 1.5rem;color:#fff;display:flex;justify-content:space-between;align-items:center;margin:0.5rem 0;">
+          <span style="font-family:'Cinzel',serif;font-size:0.9rem;">Total Amount</span>
+          <span style="font-family:'Cinzel Decorative',serif;font-size:1.5rem;font-weight:900;">₹<span id="totalDisplay">--</span></span>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full btn-lg">
+          🔒 Pay Securely ₹<span id="payBtnAmount">--</span>
+        </button>
+
+        <p style="text-align:center;font-size:0.78rem;color:var(--text-mid);margin-top:0.5rem;">
+          🔐 256-bit SSL encrypted · Your card details are never stored
+        </p>
+      </form>
+    </div>
+  </div>
+
+  <!-- Success State -->
+  <div id="successState" class="hidden card" style="border:3px solid var(--gold);">
+    <div class="card-header" style="background:linear-gradient(135deg,var(--success),#388E3C);">
+      ✅ Payment Successful!
+    </div>
+    <div class="card-body text-center">
+      <div style="font-size:3.5rem;margin-bottom:1rem;">🎉</div>
+      <h2 style="color:var(--success);margin-bottom:0.5rem;">Transaction Complete!</h2>
+      <p style="color:var(--text-mid);margin-bottom:1.5rem;">Your ticket is confirmed. Have a safe journey!</p>
+
+      <div style="background:var(--cream-dk);border-radius:var(--radius);padding:1rem;margin-bottom:1.5rem;text-align:left;">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;font-size:0.88rem;">
+          <div>🔖 <strong>TXN:</strong> <code id="txnId" style="font-size:0.78rem;"></code></div>
+          <div>💰 <strong>Amount:</strong> <span id="txnAmt" style="color:var(--saffron);font-weight:700;"></span></div>
+          <div>🏦 <strong>Bank:</strong> <span id="txnBank"></span></div>
+          <div>🎫 <strong>PNR:</strong> <span id="txnPNR"></span></div>
+        </div>
+      </div>
+
+      <div class="flex gap-2" style="justify-content:center;flex-wrap:wrap;">
+        <a href="dashboard.html" class="btn btn-gold">📋 My Bookings</a>
+        <a href="pnr.html" id="pnrCheckLink" class="btn btn-outline">🔍 Check PNR</a>
+        <button class="btn btn-primary" onclick="window.print()">🖨️ Print Receipt</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<footer><div class="footer-bottom"><p>© 2024 Bharatiya Rail Seva. DBMS Project.</p></div></footer>
+<div class="loader-overlay" id="loader"><div class="loader-spin"></div></div>
+
+<script src="script.js"></script>
+<script>
+  let currentPNR = null;
+  let ticketData  = null;
+
+  document.addEventListener('DOMContentLoaded', async () => {
+    requireLogin();
+    updateNav();
+
+    const params = new URLSearchParams(window.location.search);
+    currentPNR   = params.get('pnr');
+
+    if (!currentPNR) {
+      showAlert('No PNR provided. <a href="dashboard.html">Go to My Bookings</a>', 'danger', 'alertBox');
+      document.getElementById('paymentFormCard').classList.add('hidden');
+      return;
+    }
+
+    showLoader(true);
+    try {
+      ticketData = await api('GET', `/api/tickets/${currentPNR}`);
+
+      // Show ticket summary
+      const sumEl = document.getElementById('ticketSummary');
+      sumEl.classList.remove('hidden');
+      document.getElementById('sumPNR').textContent   = '🎫 ' + ticketData.PNR_No;
+      document.getElementById('sumTrain').textContent = ticketData.Train_name;
+      document.getElementById('sumRoute').textContent = `${ticketData.Source} → ${ticketData.Destination}`;
+      document.getElementById('sumSeat').textContent  = ticketData.Seat_no;
+      document.getElementById('sumClass').textContent = ticketData.Class_type;
+      document.getElementById('sumDate').textContent  = ticketData.Journey_date?.split('T')[0] || '';
+
+      // Check if already paid
+      if (ticketData.Transaction_ID && ticketData.Payment_Status === 'Success') {
+        document.getElementById('alreadyPaid').classList.remove('hidden');
+        document.getElementById('paymentFormCard').classList.add('hidden');
+        return;
+      }
+
+      // Get fare from CLASS
+      const trainData = await api('GET', `/api/trains/${ticketData.Train_no}`);
+      const classInfo = trainData.classes?.find(c => c.Class_type === ticketData.Class_type);
+      const fare      = classInfo?.Fare || ticketData.Amount || 0;
+
+      document.getElementById('sumAmount').textContent     = '₹' + fare;
+      document.getElementById('totalDisplay').textContent  = fare;
+      document.getElementById('payBtnAmount').textContent  = fare;
+
+    } catch (e) {
+      showAlert(e.message || 'Could not load ticket details.', 'danger', 'alertBox');
+      document.getElementById('paymentFormCard').classList.add('hidden');
+    } finally { showLoader(false); }
+  });
+
+  async function submitPayment(e) {
+    e.preventDefault();
+    const bank    = document.getElementById('bank').value;
+    const cardRaw = document.getElementById('cardNumber').value.replace(/\s/g,'');
+    const cvv     = document.getElementById('cvv').value;
+    const expiry  = document.getElementById('expiry').value;
+    const name    = document.getElementById('cardName').value.trim();
+
+    if (!bank || !cardRaw || !cvv || !expiry || !name) {
+      showAlert('Please fill all payment fields.', 'danger', 'alertBox'); return;
+    }
+    if (!/^\d{16}$/.test(cardRaw)) {
+      showAlert('Card number must be exactly 16 digits.', 'danger', 'alertBox'); return;
+    }
+    if (!/^\d{3,4}$/.test(cvv)) {
+      showAlert('CVV must be 3-4 digits.', 'danger', 'alertBox'); return;
+    }
+
+    const amount = parseFloat(document.getElementById('totalDisplay').textContent) || 0;
+    showLoader(true);
+    try {
+      const result = await api('POST', '/api/payments', {
+        pnr_no:  currentPNR,
+        amount,
+        bank,
+        card_no: cardRaw,
+      });
+
+      // Show success
+      document.getElementById('paymentFormCard').classList.add('hidden');
+      document.getElementById('ticketSummary').classList.add('hidden');
+      const ss = document.getElementById('successState');
+      ss.classList.remove('hidden');
+      document.getElementById('txnId').textContent   = result.transaction_id;
+      document.getElementById('txnAmt').textContent  = '₹' + result.amount;
+      document.getElementById('txnBank').textContent = result.bank;
+      document.getElementById('txnPNR').textContent  = result.pnr_no;
+      document.getElementById('pnrCheckLink').href   = `pnr.html?pnr=${result.pnr_no}`;
+      ss.scrollIntoView({ behavior: 'smooth' });
+
+    } catch (err) {
+      showAlert(err.message || 'Payment failed. Please try again.', 'danger', 'alertBox');
+    } finally { showLoader(false); }
+  }
+
+  function formatCardInput(el) {
+    let v = el.value.replace(/\D/g,'').slice(0,16);
+    el.value = v.replace(/(.{4})/g,'$1 ').trim();
+  }
+  function formatExpiryInput(el) {
+    let v = el.value.replace(/\D/g,'').slice(0,4);
+    if (v.length > 2) v = v.slice(0,2) + ' / ' + v.slice(2);
+    el.value = v;
+  }
+</script>
+</body>
+</html>

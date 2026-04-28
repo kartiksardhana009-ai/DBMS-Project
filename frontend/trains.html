@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>All Trains — Bharatiya Rail Seva</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="navbar-inner">
+    <a href="index.html" class="navbar-brand">
+      <span class="brand-icon">🚂</span>
+      <div>
+        <div class="brand-name">Bharatiya Rail Seva</div>
+        <div class="brand-sub">Indian Railway Reservation</div>
+      </div>
+    </a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="trains.html" class="active">Trains</a></li>
+      <li><a href="booking.html">Book Ticket</a></li>
+      <li><a href="pnr.html">PNR Status</a></li>
+      <li><a href="dashboard.html" id="dashboardLink" class="hidden">Dashboard</a></li>
+      <li><a href="admin.html" id="adminLink" class="hidden">Admin</a></li>
+      <li><a href="login.html" id="loginLink" class="nav-btn">Login</a></li>
+      <li><a href="#" id="logoutLink" class="nav-btn hidden" onclick="logout()">Logout</a></li>
+    </ul>
+    <button class="hamburger" onclick="toggleNav()"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<!-- Page Header -->
+<div style="background:linear-gradient(135deg,var(--brown),var(--vermillion-dk));padding:3rem 2rem;text-align:center;border-bottom:3px solid var(--gold);">
+  <h1 style="font-family:'Cinzel Decorative',serif;color:var(--gold-lt);margin-bottom:0.5rem;">🚉 All Trains</h1>
+  <p style="color:var(--cream-dk);">Browse and search all available trains across India</p>
+</div>
+
+<div class="section">
+  <!-- Search / Filter Bar -->
+  <div class="card mb-3">
+    <div class="card-body">
+      <div class="search-grid" style="grid-template-columns:1fr 1fr 1fr auto;">
+        <div class="form-group">
+          <label>🛫 Source</label>
+          <input type="text" id="srcFilter" placeholder="e.g. New Delhi" list="stationList" oninput="filterTrains()" />
+        </div>
+        <div class="form-group">
+          <label>🛬 Destination</label>
+          <input type="text" id="dstFilter" placeholder="e.g. Mumbai CST" list="stationList" oninput="filterTrains()" />
+        </div>
+        <div class="form-group">
+          <label>🎟️ Class</label>
+          <select id="classFilter" onchange="filterTrains()">
+            <option value="">All Classes</option>
+            <option value="SL">Sleeper (SL)</option>
+            <option value="3A">3rd AC (3A)</option>
+            <option value="2A">2nd AC (2A)</option>
+            <option value="1A">1st AC (1A)</option>
+            <option value="CC">Chair Car (CC)</option>
+            <option value="EC">Executive (EC)</option>
+          </select>
+        </div>
+        <div style="display:flex;gap:0.5rem;align-items:flex-end;">
+          <button class="btn btn-primary" onclick="filterTrains()">🔍 Filter</button>
+          <button class="btn btn-outline btn-sm" onclick="clearFilter()">✕ Clear</button>
+        </div>
+      </div>
+      <datalist id="stationList"></datalist>
+    </div>
+  </div>
+
+  <!-- Results count -->
+  <div class="flex justify-between items-center mb-2">
+    <p id="resultCount" style="color:var(--text-mid);font-size:0.9rem;"></p>
+  </div>
+
+  <!-- Train List -->
+  <div id="alertBox"></div>
+  <div id="trainContainer">
+    <p class="text-center" style="color:var(--text-mid);padding:3rem 0;">🔄 Loading trains…</p>
+  </div>
+</div>
+
+<!-- Footer -->
+<footer>
+  <div class="footer-bottom">
+    <p>© 2024 Bharatiya Rail Seva. DBMS Project.</p>
+  </div>
+</footer>
+
+<button class="scroll-top" id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+<div class="loader-overlay" id="loader"><div class="loader-spin"></div></div>
+
+<script src="script.js"></script>
+<script>
+  let allTrains = [];
+
+  document.addEventListener('DOMContentLoaded', async () => {
+    updateNav();
+    showLoader(true);
+    try {
+      allTrains = await api('GET', '/api/trains');
+      populateStations();
+      renderTrains(allTrains);
+    } catch {
+      showAlert('Could not load trains. Is the server running?', 'danger', 'alertBox');
+    } finally { showLoader(false); }
+  });
+
+  function populateStations() {
+    const dl = document.getElementById('stationList');
+    const stations = new Set();
+    allTrains.forEach(t => { stations.add(t.Source); stations.add(t.Destination); });
+    dl.innerHTML = [...stations].map(s => `<option value="${s}">`).join('');
+  }
+
+  function renderTrains(trains) {
+    const container = document.getElementById('trainContainer');
+    document.getElementById('resultCount').textContent = `Showing ${trains.length} train(s)`;
+    if (!trains.length) {
+      container.innerHTML = `<div class="alert alert-info">ℹ️ No trains match your filter. <a href="#" onclick="clearFilter()">Clear filters</a></div>`;
+      return;
+    }
+    container.innerHTML = trains.map(t => renderTrainCard(t, true)).join('');
+  }
+
+  function filterTrains() {
+    const src   = document.getElementById('srcFilter').value.trim().toLowerCase();
+    const dst   = document.getElementById('dstFilter').value.trim().toLowerCase();
+    const cls   = document.getElementById('classFilter').value;
+
+    let filtered = allTrains;
+    if (src) filtered = filtered.filter(t => t.Source.toLowerCase().includes(src));
+    if (dst) filtered = filtered.filter(t => t.Destination.toLowerCase().includes(dst));
+    if (cls) filtered = filtered.filter(t => t.classes && t.classes.includes(cls));
+    renderTrains(filtered);
+  }
+
+  function clearFilter() {
+    document.getElementById('srcFilter').value = '';
+    document.getElementById('dstFilter').value = '';
+    document.getElementById('classFilter').value = '';
+    renderTrains(allTrains);
+  }
+
+  // Scroll-to-top visibility
+  window.addEventListener('scroll', () => {
+    document.getElementById('scrollTop').classList.toggle('visible', window.scrollY > 300);
+  });
+</script>
+</body>
+</html>
